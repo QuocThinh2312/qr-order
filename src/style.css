@@ -1,1 +1,38 @@
 @import 'tailwindcss';
+
+@theme {
+  /* Font */
+  --font-primary: 'Montserrat', sans-serif;
+
+  /* Color */
+  --color-primary: #a33900;
+  --color-text-primary: #5a4138;
+  --color-text-secondary: #1e1b19;
+  --color-menu-badge: #ffddb8;
+  --color-menu-badge-spicy: #ffdad6;
+  --color-header-footer-bg: #fdf8f5;
+  --color-menu-surface: #eee7e3;
+  --color-menu-item-unavailable: #f5efeba6;
+}
+
+@layer base {
+  button,
+  input {
+    outline: none;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+  }
+}
+
+@utility container {
+  width: min(648px, 100%);
+  padding-inline: 24px;
+  margin-inline: auto;
+
+  @media (width >= 0) {
+    @apply max-w-none;
+  }
+}
