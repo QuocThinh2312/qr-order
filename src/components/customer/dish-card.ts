@@ -11,25 +11,34 @@ export function createDishCard(dish: Dish): HTMLElement {
   return articleEl;
 }
 
-function getFoodBadgesHTML(foodTags: string[]): string {
+function getFoodBadgesHTML(foodTags: string[], isAvailable: boolean): string {
   const divEl = document.createElement('div');
   divEl.className = 'mb-1.5 flex flex-wrap items-center gap-1.5';
-  foodTags.forEach((tag) => {
+
+  if (isAvailable) {
+    const defaultTag = 'Recommend ✅';
+    foodTags.forEach((tag) => {
+      const spanEl = document.createElement('span');
+      spanEl.className =
+        'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold';
+      spanEl.textContent = mapFoodTag[tag] ?? defaultTag;
+      divEl.append(spanEl);
+    });
+  } else {
     const spanEl = document.createElement('span');
     spanEl.className =
       'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold';
-
-    const defaultTag = 'Recommend ✅';
-    spanEl.textContent = mapFoodTag[tag] ?? defaultTag;
+    spanEl.textContent = 'Hết hàng hôm nay 🚫';
     divEl.append(spanEl);
-  });
+  }
+
   return divEl.outerHTML;
 }
 
 function getDishDetailsHTML(dish: Dish): string {
   return `
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-      ${getFoodBadgesHTML(dish.tags)}
+      ${getFoodBadgesHTML(dish.tags, dish.isAvailable)}
       <h3 class="text-text-secondary truncate text-lg font-bold">${dish.name}</h3>
       <p class="text-text-primary line-clamp-2 text-xs leading-relaxed">${dish.desc}</p>
       <p class="text-primary text-xl font-bold tabular-nums">

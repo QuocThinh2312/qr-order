@@ -30,7 +30,7 @@ export function normalizeDishData(categories: CategoryDto[]): Dish[] {
     });
   });
 
-  foodTags = [...foodTagsSet];
+  foodTags = ['all', ...foodTagsSet];
   categoryNames = [...categoryNamesSet];
 
   return dishes;

@@ -71,7 +71,7 @@ export function createMenuFilters(foodTags: string[]): HTMLDivElement {
   foodTags.forEach((tag) => {
     const btnEl = document.createElement('button');
     btnEl.setAttribute('data-filter', tag);
-    btnEl.setAttribute('aria-pressed', 'false');
+    btnEl.setAttribute('aria-pressed', String(tag === 'all'));
     btnEl.className =
       'bg-menu-surface text-text-primary aria-pressed:bg-text-secondary shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition aria-pressed:py-2 aria-pressed:text-white';
 
@@ -94,7 +94,7 @@ export function createTablist(categories: string[]): HTMLDivElement {
   categories.forEach((category) => {
     const btnEl = document.createElement('button');
     btnEl.setAttribute('role', 'tab');
-    btnEl.setAttribute('aria-selected', 'false');
+    btnEl.setAttribute('aria-selected', String(!divEl.innerHTML));
     btnEl.className =
       'text-text-primary/70 aria-selected:border-primary aria-selected:text-primary shrink-0 border-b-2 border-transparent pb-1 text-base font-semibold transition aria-selected:font-bold';
     btnEl.textContent = category;
