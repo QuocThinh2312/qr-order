@@ -1,6 +1,6 @@
-import type { Dish } from '../../../types/dish.types';
-import { mapFoodTag } from '../../../utils/menu-filters';
-import { createDishCard } from '../../../components/customer/dish-card';
+import type { Dish } from '@/types/dish.types';
+import { mapFoodTag } from '@/utils/menu-filters';
+import { createDishCard } from '@/components/customer/dish-card';
 
 export function getSearchFormHTML(): string {
   return `
@@ -38,16 +38,16 @@ export function getPromotionBannerHTML(tableId: number): string {
   return `
     <section
       aria-label="Chương trình ưu đãi"
-      class="from-primary flex items-center justify-between gap-8 rounded-xl bg-linear-to-r to-[#CC4900] p-4 shadow-xs"
+      class="@container from-primary flex items-center justify-between gap-8 rounded-xl bg-linear-to-r to-[#CC4900] p-4 shadow-xs"
     >
       <div class="text-menu-badge flex min-w-0 flex-1 flex-col gap-1">
-        <p class="text-[11px] font-bold tracking-wider uppercase">Ưu đãi bàn ${tableId}</p>
+        <p class="text-2xs font-bold tracking-wider uppercase">Ưu đãi bàn ${tableId}</p>
         <h2 class="text-lg leading-snug font-semibold text-white">Thưởng thức bữa ăn trọn vị cùng Soju</h2>
         <p class="text-xs">Giảm ngay 15% cho set bò nướng</p>
       </div>
 
       <div
-        class="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#d97128] text-white"
+        class="hidden @2xs:flex size-20 shrink-0 items-center justify-center rounded-full bg-[#d97128] text-white"
         aria-hidden="true"
       >
         <svg width="27" height="35" viewBox="0 0 27 35" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -66,7 +66,7 @@ export function createMenuFilters(foodTags: string[]): HTMLDivElement {
   divEl.setAttribute('role', 'group');
   divEl.setAttribute('aria-label', 'Lọc nhanh món ăn');
   divEl.setAttribute('data-menu-filters', '');
-  divEl.className = 'flex gap-2 overflow-x-auto [scrollbar:none] [&::-webkit-scrollbar]:hidden';
+  divEl.className = 'flex gap-2 @sm:gap-4 overflow-x-auto [scrollbar:none] [&::-webkit-scrollbar]:hidden';
 
   foodTags.forEach((tag) => {
     const btnEl = document.createElement('button');
@@ -89,7 +89,7 @@ export function createTablist(categories: string[]): HTMLDivElement {
   divEl.setAttribute('aria-label', 'Danh mục thực đơn');
   divEl.setAttribute('data-menu-categories', '');
   divEl.className =
-    'border-menu-surface flex gap-5 overflow-x-auto border-b [scrollbar:none] [&::-webkit-scrollbar]:hidden';
+    'border-menu-surface flex gap-5 @sm:gap-7 overflow-x-auto border-b [scrollbar:none] [&::-webkit-scrollbar]:hidden';
 
   categories.forEach((category) => {
     const btnEl = document.createElement('button');
@@ -108,7 +108,7 @@ export function createMenuList(dishes: Dish[]): HTMLElement {
   const sectionEl = document.createElement('section');
   sectionEl.setAttribute('aria-label', 'Danh sách món ăn');
   sectionEl.setAttribute('data-menu-list', '');
-  sectionEl.className = 'flex flex-col gap-4';
+  sectionEl.className = 'grid grid-cols-1 @2xl:grid-cols-2 gap-4';
 
   dishes.forEach((dish) => {
     const dishCardEl = createDishCard(dish);

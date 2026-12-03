@@ -1,6 +1,6 @@
 export const mapFoodTag: Record<string, string> = {
   all: 'Tất cả',
-  vegetarian: 'Món chay 🥬',
+  vegetarian: 'Healthy 🥬',
   bestseller: 'Best Seller 🔥',
   chef_recommend: 'Suggest ✅',
   spicy: 'Cay vừa 🌶️',

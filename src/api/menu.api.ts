@@ -1,6 +1,6 @@
 import type { AxiosResponse } from 'axios';
 import axiosClient from './client';
-import type { ApiResponse } from '../types/api.types';
+import type { ApiResponse } from '@/types/api.types';
 
 const menuApi = {
   async getAll<T>() {

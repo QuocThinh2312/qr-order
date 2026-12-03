@@ -1,6 +1,6 @@
-import type { Dish } from '../../types/dish.types';
-import { formatCurrency } from '../../utils/formatCurrency';
-import { mapFoodTag } from '../../utils/menu-filters';
+import type { Dish } from '@/types/dish.types';
+import { formatCurrency } from '@/utils/formatCurrency';
+import { mapFoodTag } from '@/utils/menu-filters';
 
 export function createDishCard(dish: Dish): HTMLElement {
   const articleEl = document.createElement('article');
@@ -20,14 +20,14 @@ function getFoodBadgesHTML(foodTags: string[], isAvailable: boolean): string {
     foodTags.forEach((tag) => {
       const spanEl = document.createElement('span');
       spanEl.className =
-        'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold';
+        'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs text-center font-bold';
       spanEl.textContent = mapFoodTag[tag] ?? defaultTag;
       divEl.append(spanEl);
     });
   } else {
     const spanEl = document.createElement('span');
     spanEl.className =
-      'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold';
+      'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs text-center font-bold';
     spanEl.textContent = 'Hết hàng hôm nay 🚫';
     divEl.append(spanEl);
   }
@@ -61,7 +61,7 @@ function getDishImageHTML(dish: Dish): string {
       <button
         data-action="add-to-cart"
         aria-label="Thêm ${dish.name} vào giỏ"
-        class="bg-primary absolute -right-3 -bottom-3 flex size-10 items-center justify-center rounded-full text-white shadow-md transition active:scale-90"
+        class="bg-primary absolute -right-3 -bottom-3 flex size-12 items-center justify-center rounded-full text-white shadow-md transition active:scale-90"
       >
         <svg width="15" height="15" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -72,7 +72,7 @@ function getDishImageHTML(dish: Dish): string {
       </button>
 
       <div class="${dish.isAvailable ? 'hidden' : 'flex'} absolute inset-0 items-center justify-center rounded-xl bg-black/50 px-1 text-center">
-        <span class="text-[10px] leading-tight font-bold tracking-wider text-white uppercase">
+        <span class="text-3xs leading-tight font-bold tracking-wider text-white uppercase">
           Tạm hết món
         </span>
       </div>

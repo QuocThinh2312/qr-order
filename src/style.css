@@ -13,6 +13,14 @@
   --color-header-footer-bg: #fdf8f5;
   --color-menu-surface: #eee7e3;
   --color-menu-item-unavailable: #f5efeba6;
+
+  /* Font-size */
+  --text-3xs: 10px;
+  --text-2xs: 11px;
+  --text-xs: clamp(0.75rem, 0.6464rem + 0.5525vw, 1rem); /* 12px -> 16px */
+  --text-sm: clamp(0.875rem, 0.7196rem + 0.8287vw, 1.25rem); /* 14px -> 20px */
+  --text-lg: clamp(1.125rem, 0.9696rem + 0.8287vw, 1.5rem); /* 18px -> 24px */
+  --text-xl: clamp(1.25rem, 1.0428rem + 1.105vw, 1.75rem); /* 20px -> 28px */
 }
 
 @layer base {
@@ -28,7 +36,7 @@
 }
 
 @utility container {
-  width: min(648px, 100%);
+  width: min(1024px, 100%);
   padding-inline: 24px;
   margin-inline: auto;
 

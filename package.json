@@ -12,7 +12,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
-    "eslint-config-qzqt": "^1.0.10",
+    "eslint-config-qzqt": "^1.0.11",
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",

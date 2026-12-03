@@ -1,4 +1,4 @@
-import menuApi from '../../../api/menu.api';
+import menuApi from '@/api/menu.api';
 import {
   getSearchFormHTML,
   getPromotionBannerHTML,
@@ -6,11 +6,11 @@ import {
   createMenuList,
   createTablist,
 } from './menu.view';
-import { mountCustomerLayout } from '../../../layouts/customer.layout';
-import { updateActiveBottomNav } from '../../../components/customer/bottom-nav';
-import { createFloatingCart } from '../../../components/customer/floating-cart';
-import type { MenuApiDataDto } from '../../../types/dish.types';
-import { normalizeDishData, foodTags, categoryNames } from '../../../utils/normalizeDishData';
+import { mountCustomerLayout } from '@/layouts/customer.layout';
+import { updateActiveBottomNav } from '@/components/customer/bottom-nav';
+import { createFloatingCart } from '@/components/customer/floating-cart';
+import type { MenuApiDataDto } from '@/types/dish.types';
+import { normalizeDishData, foodTags, categoryNames } from '@/utils/normalizeDishData';
 
 export async function mountMenuPage(root: HTMLElement): Promise<void> {
   const mainEl = mountCustomerLayout(root);

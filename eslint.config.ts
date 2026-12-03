@@ -1,10 +1,8 @@
 // npm install -D eslint eslint-config-qzqt@latest @types/node typescript@~5.9.0
 
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import sharedConfig from 'eslint-config-qzqt';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = import.meta.dirname;
 
 export default [
   {

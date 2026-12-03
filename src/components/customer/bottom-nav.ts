@@ -1,7 +1,8 @@
 export function getBottomNavHTML(): string {
   return `
     <nav aria-label="Main navigation" class="bg-header-footer-bg fixed inset-x-0 bottom-0 z-40">
-        <ul class="text-text-primary mx-auto grid max-w-md grid-cols-4">
+        <div class="@container container">
+          <ul class="text-text-primary grid grid-cols-3 @xs:grid-cols-4">
           <li>
             <a
               href="/menu"
@@ -50,7 +51,7 @@ export function getBottomNavHTML(): string {
                 <span
                   data-cart-badge
                   aria-live="polite"
-                  class="bg-primary absolute -top-1.5 -right-2.5 hidden size-4.5 items-center justify-center rounded-full text-[10px] leading-none font-bold text-white"
+                  class="bg-primary absolute -top-1.5 -right-2.5 hidden size-4.5 items-center justify-center rounded-full text-3xs leading-none font-bold text-white"
                 ></span>
               </span>
               <span>Giỏ hàng</span>
@@ -81,7 +82,7 @@ export function getBottomNavHTML(): string {
             </a>
           </li>
 
-          <li>
+          <li class="hidden @xs:block">
             <button
               data-action="open-support"
               class="aria-[current=page]:text-primary flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition active:scale-95 aria-[current=page]:font-bold"
@@ -104,6 +105,7 @@ export function getBottomNavHTML(): string {
             </button>
           </li>
         </ul>
+        </div>
       </nav>
   `;
 }
