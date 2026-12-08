@@ -2,6 +2,11 @@ import { formatCurrency } from '@/utils/formatCurrency';
 
 export function createFloatingCart(cartItemCount: number, tableId: number, amount: number): HTMLElement {
   const asideEl = document.createElement('aside');
+
+  if (!cartItemCount) {
+    return asideEl;
+  }
+
   asideEl.setAttribute('aria-label', 'Tóm tắt giỏ hàng');
   asideEl.setAttribute('data-floating-cart', '');
   asideEl.className = 'fixed mx-auto inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 max-w-xl px-4';

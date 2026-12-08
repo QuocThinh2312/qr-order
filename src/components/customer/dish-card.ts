@@ -1,38 +1,13 @@
 import type { Dish } from '@/types/dish.types';
 import { formatCurrency } from '@/utils/formatCurrency';
-import { mapFoodTag } from '@/utils/menu-filters';
+import { FOOD_TAG_LABELS, FOOD_TAG_BG_COLORS, isDishTag } from '@/utils/menu-filters';
 
 export function createDishCard(dish: Dish): HTMLElement {
   const articleEl = document.createElement('article');
   articleEl.className =
     'border-menu-surface relative flex items-center justify-between gap-4 rounded-xl border bg-white p-4 shadow-2xs';
-  articleEl.innerHTML += getDishDetailsHTML(dish);
-  articleEl.innerHTML += getDishImageHTML(dish);
+  articleEl.innerHTML = getDishDetailsHTML(dish) + getDishImageHTML(dish);
   return articleEl;
-}
-
-function getFoodBadgesHTML(foodTags: string[], isAvailable: boolean): string {
-  const divEl = document.createElement('div');
-  divEl.className = 'mb-1.5 flex flex-wrap items-center gap-1.5';
-
-  if (isAvailable) {
-    const defaultTag = 'Recommend ✅';
-    foodTags.forEach((tag) => {
-      const spanEl = document.createElement('span');
-      spanEl.className =
-        'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs text-center font-bold';
-      spanEl.textContent = mapFoodTag[tag] ?? defaultTag;
-      divEl.append(spanEl);
-    });
-  } else {
-    const spanEl = document.createElement('span');
-    spanEl.className =
-      'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs text-center font-bold';
-    spanEl.textContent = 'Hết hàng hôm nay 🚫';
-    divEl.append(spanEl);
-  }
-
-  return divEl.outerHTML;
 }
 
 function getDishDetailsHTML(dish: Dish): string {
@@ -42,20 +17,48 @@ function getDishDetailsHTML(dish: Dish): string {
       <h3 class="text-text-secondary truncate text-lg font-bold">${dish.name}</h3>
       <p class="text-text-primary line-clamp-2 text-xs leading-relaxed">${dish.desc}</p>
       <p class="text-primary text-xl font-bold tabular-nums">
-        ${formatCurrency(dish.price)}<span class="ml-0.5 text-xs font-bold">đ</span>
+      ${formatCurrency(dish.price)}<span class="ml-0.5 text-xs font-bold">đ</span>
       </p>
     </div>
   `;
+}
+
+function getFoodBadgesHTML(foodTags: string[], isAvailable: boolean): string {
+  const divEl = document.createElement('div');
+  divEl.className = 'mb-1.5 flex flex-wrap items-center gap-1.5';
+
+  if (!isAvailable) {
+    const spanEl = document.createElement('span');
+    spanEl.className =
+      'bg-menu-badge text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs text-center font-bold';
+    spanEl.textContent = 'Hết hàng hôm nay 🚫';
+    divEl.append(spanEl);
+    return divEl.outerHTML;
+  }
+
+  foodTags.forEach((tag) => {
+    const spanEl = document.createElement('span');
+    const bgBadge = isDishTag(tag) ? FOOD_TAG_BG_COLORS[tag] : 'bg-[#E8EDFA]';
+    const label = isDishTag(tag) ? FOOD_TAG_LABELS[tag] : 'Suggest ✅';
+
+    spanEl.className = `${bgBadge} text-text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-2xs text-center font-bold`;
+    spanEl.textContent = label;
+    divEl.append(spanEl);
+  });
+
+  return divEl.outerHTML;
 }
 
 function getDishImageHTML(dish: Dish): string {
   return `
     <div class="relative size-24 shrink-0">
       <img
-        src=${dish.imageUrl}
-        alt=${dish.name}
+        src="${dish.imageUrl}"
+        alt="${dish.name}"
         loading="lazy"
         class="size-full rounded-2xl object-cover"
+        width="96"
+        height="96"
       />
 
       <button
