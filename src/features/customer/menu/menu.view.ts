@@ -1,6 +1,7 @@
 import type { Dish } from '@/types/dish.types';
-import { FOOD_TAG_LABELS, isMenuFilterTag } from '@/utils/menu-filters';
+import { FOOD_TAG_LABELS, isMenuFilterTag, type MenuFilterTag } from '@/utils/menu-filters';
 import { createDishCard } from '@/components/customer/dish-card';
+import type { MenuFilterState } from './menu.types';
 
 export function createSearchForm(): HTMLElement {
   const searchEl = document.createElement('search');
@@ -27,7 +28,7 @@ export function createSearchForm(): HTMLElement {
         data-menu-search
         aria-label="Tìm kiếm món ăn và đồ uống"
         placeholder="Tìm món ngon, đồ uống mát lạnh..."
-        class="text-text-primary placeholder:text-text-primary/70 w-full text-sm"
+        class="text-text-primary placeholder:text-text-primary/70 w-full text-sm font-medium"
       />
     </form>
   `;
@@ -61,14 +62,14 @@ export function createPromotionBanner(tableId: number): HTMLElement {
   return sectionEl;
 }
 
-export function createMenuFilters(foodTags: Set<string>, activeFilterTag: string | undefined): HTMLDivElement {
+export function createMenuFilters(dishTags: Set<MenuFilterTag>, activeFilterTag: string | undefined): HTMLDivElement {
   const divEl = document.createElement('div');
   divEl.setAttribute('role', 'group');
   divEl.setAttribute('aria-label', 'Lọc nhanh món ăn');
   divEl.setAttribute('data-menu-filters', '');
   divEl.className = 'flex gap-2 @sm:gap-4 overflow-x-auto [scrollbar:none] [&::-webkit-scrollbar]:hidden';
 
-  foodTags.forEach((tag) => {
+  dishTags.forEach((tag) => {
     const btnEl = document.createElement('button');
     btnEl.setAttribute('data-filter', tag);
     btnEl.setAttribute('aria-pressed', String(tag === activeFilterTag));
@@ -83,7 +84,8 @@ export function createMenuFilters(foodTags: Set<string>, activeFilterTag: string
 
 export function createTablist(
   categoryDishesMap: Record<string, Dish[]>,
-  activeCategoryName: string | undefined,
+  categoryNameById: Record<string, string>,
+  activecategoryId: string | undefined,
 ): HTMLDivElement {
   const divEl = document.createElement('div');
   divEl.setAttribute('role', 'tablist');
@@ -92,14 +94,14 @@ export function createTablist(
   divEl.className =
     'border-menu-surface flex gap-5 @sm:gap-7 overflow-x-auto border-b [scrollbar:none] [&::-webkit-scrollbar]:hidden';
 
-  Object.keys(categoryDishesMap).forEach((categoryName) => {
+  Object.keys(categoryDishesMap).forEach((categoryId) => {
     const btnEl = document.createElement('button');
     btnEl.setAttribute('role', 'tab');
-    btnEl.setAttribute('aria-selected', String(categoryName === activeCategoryName));
-    btnEl.setAttribute('data-category-name', categoryName);
+    btnEl.setAttribute('aria-selected', String(categoryId === activecategoryId));
+    btnEl.setAttribute('data-category-id', categoryId);
     btnEl.className =
       'text-text-primary/70 aria-selected:border-primary aria-selected:text-primary shrink-0 border-b-2 border-transparent pb-1 text-base font-semibold transition aria-selected:font-bold';
-    btnEl.textContent = categoryName;
+    btnEl.textContent = categoryNameById[categoryId] ?? '';
     divEl.append(btnEl);
   });
 
@@ -114,17 +116,11 @@ export function createMenuListContainer(): HTMLElement {
   return sectionEl;
 }
 
-export function createDishList(
-  categoryDishesMap: Record<string, Dish[]>,
-  activeCategoryName: string | undefined,
-): HTMLElement[] {
+export function createDishList(categoryDishesMap: Record<string, Dish[]>, filterState: MenuFilterState): HTMLElement[] {
   const dishList: HTMLElement[] = [];
-
-  if (!activeCategoryName) {
-    return dishList;
-  }
-
-  const dishes = categoryDishesMap[activeCategoryName] ?? [];
+  const { activeTag, activeCategoryId } = filterState;
+  const dishes =
+    categoryDishesMap[activeCategoryId]?.filter((dish) => dish.tags.includes(activeTag) || activeTag === 'all') ?? [];
 
   if (!dishes.length) {
     const divEl = document.createElement('div');

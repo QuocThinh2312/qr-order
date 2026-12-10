@@ -23,7 +23,7 @@ function getDishDetailsHTML(dish: Dish): string {
   `;
 }
 
-function getFoodBadgesHTML(foodTags: string[], isAvailable: boolean): string {
+function getFoodBadgesHTML(dishTags: string[], isAvailable: boolean): string {
   const divEl = document.createElement('div');
   divEl.className = 'mb-1.5 flex flex-wrap items-center gap-1.5';
 
@@ -36,7 +36,7 @@ function getFoodBadgesHTML(foodTags: string[], isAvailable: boolean): string {
     return divEl.outerHTML;
   }
 
-  foodTags.forEach((tag) => {
+  dishTags.forEach((tag) => {
     const spanEl = document.createElement('span');
     const bgBadge = isDishTag(tag) ? FOOD_TAG_BG_COLORS[tag] : 'bg-[#E8EDFA]';
     const label = isDishTag(tag) ? FOOD_TAG_LABELS[tag] : 'Suggest ✅';

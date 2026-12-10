@@ -12,8 +12,10 @@ import {
 import { mountCustomerLayout } from '@/layouts/customer.layout';
 import { updateActiveBottomNav } from '@/components/customer/bottom-nav';
 import { createFloatingCart } from '@/components/customer/floating-cart';
-import type { MenuApiData, MenuData } from '@/types/dish.types';
+import type { MenuApiData } from '@/types/dish.types';
+import type { MenuData, MenuFilterState } from './menu.types';
 import { normalizeCategoriesList } from '@/utils/normalizeDishData';
+import { isMenuFilterTag } from '@/utils/menu-filters';
 
 export function mountMenuPage(root: HTMLElement): void {
   const mainEl = mountCustomerLayout(root);
@@ -29,6 +31,11 @@ export function mountMenuPage(root: HTMLElement): void {
 
   let menuListEl: HTMLElement | null = null;
   let menuData: MenuData | null = null;
+  const filterState: MenuFilterState = {
+    activeTag: 'all',
+    keyword: '',
+    activeCategoryId: '',
+  };
 
   async function loadMenuContent(): Promise<void> {
     containerEl.innerHTML = getSkeletonHTML();
@@ -40,16 +47,22 @@ export function mountMenuPage(root: HTMLElement): void {
       }
 
       menuData = normalizeCategoriesList(data.categories);
+      const { dishTags, categoryDishesMap, categoryNameById } = menuData;
 
-      const filtersEl = createMenuFilters(menuData.FOOD_TAGS, 'all');
-      const [defaultActiveCategoryName] = Object.keys(menuData.CATEGORY_DISHES_MAP);
-      const tabListEl = createTablist(menuData.CATEGORY_DISHES_MAP, defaultActiveCategoryName);
+      filterState.activeTag = dishTags.values().next().value ?? 'all';
+      const filtersEl = createMenuFilters(dishTags, filterState.activeTag);
+
+      filterState.activeCategoryId = Object.keys(categoryDishesMap)[0] ?? '';
+      const tabListEl = createTablist(categoryDishesMap, categoryNameById, filterState.activeCategoryId);
+
       menuListEl = createMenuListContainer();
-      const dishList = createDishList(menuData.CATEGORY_DISHES_MAP, defaultActiveCategoryName);
-      menuListEl.replaceChildren(...dishList);
+      const dishList = createDishList(categoryDishesMap, filterState);
 
+      menuListEl.replaceChildren(...dishList);
       containerEl.replaceChildren(filtersEl, tabListEl, menuListEl);
-      tabListEl.addEventListener('click', handleCategoryClick);
+
+      tabListEl.addEventListener('click', handleTabClick);
+      filtersEl.addEventListener('click', handleFilterClick);
     } catch {
       if (!containerEl.isConnected) {
         return;
@@ -66,7 +79,7 @@ export function mountMenuPage(root: HTMLElement): void {
 
   void loadMenuContent();
 
-  function handleCategoryClick(e: MouseEvent): void {
+  function handleTabClick(e: MouseEvent): void {
     const tabListEl = e.currentTarget;
     if (!(tabListEl instanceof HTMLElement)) {
       return;
@@ -86,6 +99,8 @@ export function mountMenuPage(root: HTMLElement): void {
       return;
     }
 
+    filterState.activeCategoryId = tabBtnTarget.dataset.categoryId ?? '';
+
     const tabBtns = tabListEl.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     tabBtns.forEach((tabBtn) => {
       tabBtn.setAttribute('aria-selected', String(tabBtn === tabBtnTarget));
@@ -97,12 +112,52 @@ export function mountMenuPage(root: HTMLElement): void {
       inline: 'center',
     });
 
-    if (!menuListEl || !menuData) {
+    renderMenuList();
+  }
+
+  function handleFilterClick(e: MouseEvent): void {
+    const filterContainer = e.currentTarget;
+    if (!(filterContainer instanceof HTMLElement)) {
       return;
     }
 
-    const activeCategoryName = tabBtnTarget.dataset.categoryName ?? tabBtnTarget.textContent;
-    const dishList = createDishList(menuData.CATEGORY_DISHES_MAP, activeCategoryName);
+    const target = e.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+
+    const filterBtnTarget = target.closest('[data-filter]');
+    if (!(filterBtnTarget instanceof HTMLButtonElement) || !filterContainer.contains(filterBtnTarget)) {
+      return;
+    }
+
+    if (filterBtnTarget.getAttribute('aria-pressed') === 'true') {
+      return;
+    }
+
+    const tag = filterBtnTarget.dataset.filter ?? '';
+    filterState.activeTag = isMenuFilterTag(tag) ? tag : 'all';
+
+    const filterBtns = filterContainer.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    filterBtns.forEach((filterBtn) => {
+      filterBtn.setAttribute('aria-pressed', String(filterBtn === filterBtnTarget));
+    });
+
+    filterBtnTarget.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    });
+
+    renderMenuList();
+  }
+
+  function renderMenuList(): void {
+    if (!menuListEl || !menuData) {
+      return;
+    }
+    const { categoryDishesMap } = menuData;
+    const dishList = createDishList(categoryDishesMap, filterState);
     menuListEl.replaceChildren(...dishList);
   }
 }

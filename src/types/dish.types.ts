@@ -3,11 +3,6 @@ export interface MenuApiData {
   totalItems: number;
 }
 
-export interface MenuData {
-  FOOD_TAGS: Set<string>;
-  CATEGORY_DISHES_MAP: Record<string, Dish[]>;
-}
-
 export interface CategoryDto {
   id: string;
   name: string;

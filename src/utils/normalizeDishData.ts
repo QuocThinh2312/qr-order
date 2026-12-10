@@ -1,32 +1,38 @@
-import type { CategoryDto, Dish, DishDto, MenuData } from '@/types/dish.types';
+import type { CategoryDto, Dish, DishDto } from '@/types/dish.types';
+import type { MenuData } from '@/features/customer/menu/menu.types';
+import { isMenuFilterTag, type MenuFilterTag } from './menu-filters';
 
-const FOOD_TAGS: Set<string> = new Set(['all']);
-const CATEGORY_DISHES_MAP: Record<string, Dish[]> = {};
+const dishTags: Set<MenuFilterTag> = new Set(['all']);
+const categoryDishesMap: Record<string, Dish[]> = {};
+const categoryNameById: Record<string, string> = {};
 
 export function normalizeCategoriesList(categories: CategoryDto[]): MenuData {
-  categories.forEach(({ name, items }) => {
+  categories.forEach(({ id, name, items }) => {
+    categoryNameById[id] = name;
     const newItems = normalizeDishesList(items);
-    CATEGORY_DISHES_MAP[name] = newItems;
+    categoryDishesMap[id] = newItems;
   });
+  return { dishTags, categoryDishesMap, categoryNameById };
+}
 
-  return { FOOD_TAGS, CATEGORY_DISHES_MAP };
+function normalizeDishesList(dishes: DishDto[]): Dish[] {
+  return dishes.map((dish) => normalizeDish(dish));
 }
 
 function normalizeDish(dish: DishDto): Dish {
   const {
     description: desc,
     image: { url },
-    tags,
     ...rest
   } = dish;
 
-  tags.forEach((tag) => {
-    FOOD_TAGS.add(tag);
+  dish.tags.forEach((dishTag) => {
+    if (!isMenuFilterTag(dishTag)) {
+      return;
+    }
+
+    dishTags.add(dishTag);
   });
 
-  return { desc, imageUrl: url, tags, ...rest };
-}
-
-function normalizeDishesList(dishes: DishDto[]): Dish[] {
-  return dishes.map((dish) => normalizeDish(dish));
+  return { desc, imageUrl: url, ...rest };
 }

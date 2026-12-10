@@ -1,7 +1,7 @@
 export const DISH_TAG_KEYS = ['vegetarian', 'bestseller', 'chef_recommend', 'spicy', 'new'] as const;
 
-type DishTag = (typeof DISH_TAG_KEYS)[number];
-type MenuFilterTag = 'all' | DishTag;
+export type DishTag = (typeof DISH_TAG_KEYS)[number];
+export type MenuFilterTag = 'all' | DishTag;
 
 export const FOOD_TAG_LABELS: Record<MenuFilterTag, string> = {
   all: 'Tất cả',
