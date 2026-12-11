@@ -1,6 +1,6 @@
 import type { CategoryDto, Dish, DishDto } from '@/types/dish.types';
 import type { MenuData } from '@/features/customer/menu/menu.types';
-import { isMenuFilterTag, type MenuFilterTag } from './menu-filters';
+import { isMenuFilterTag, type MenuFilterTag } from './menuFilters';
 
 const dishTags: Set<MenuFilterTag> = new Set(['all']);
 const categoryDishesMap: Record<string, Dish[]> = {};

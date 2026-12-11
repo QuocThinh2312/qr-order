@@ -1,5 +1,5 @@
 import type { Dish } from '@/types/dish.types';
-import { FOOD_TAG_LABELS, isMenuFilterTag, type MenuFilterTag } from '@/utils/menu-filters';
+import { FOOD_TAG_LABELS, isMenuFilterTag, type MenuFilterTag } from '@/utils/menuFilters';
 import { createDishCard } from '@/components/customer/dish-card';
 import type { MenuFilterState } from './menu.types';
 
@@ -28,21 +28,21 @@ export function createSearchForm(): HTMLElement {
         data-menu-search
         aria-label="Tìm kiếm món ăn và đồ uống"
         placeholder="Tìm món ngon, đồ uống mát lạnh..."
-        class="text-text-primary placeholder:text-text-primary/70 w-full text-sm font-medium"
+        class="text-text-primary placeholder:text-text-primary/70 w-full text-base font-medium"
       />
     </form>
   `;
   return searchEl;
 }
 
-export function createPromotionBanner(tableId: number): HTMLElement {
+export function createPromotionBanner(tableNumber: number): HTMLElement {
   const sectionEl = document.createElement('section');
   sectionEl.setAttribute('aria-label', 'Chương trình ưu đãi');
   sectionEl.className =
     '@container from-primary flex items-center justify-between gap-8 rounded-xl bg-linear-to-r to-[#CC4900] p-4 shadow-xs';
   sectionEl.innerHTML = `
     <div class="text-menu-badge flex min-w-0 flex-1 flex-col gap-1">
-      <p class="text-2xs font-bold tracking-wider uppercase">Ưu đãi bàn ${tableId}</p>
+      <p class="text-2xs font-bold tracking-wider uppercase">Ưu đãi bàn ${tableNumber}</p>
       <h2 class="text-lg leading-snug font-semibold text-white">Thưởng thức bữa ăn trọn vị cùng Soju</h2>
       <p class="text-xs">Giảm ngay 15% cho set bò nướng</p>
     </div>
@@ -145,7 +145,7 @@ export function createDishList(categoryDishesMap: Record<string, Dish[]>, filter
       </div>
 
       <h3 class="text-text-secondary text-base font-bold">Không tìm thấy món ăn phù hợp</h3>
-      <p class="text-text-primary/80 max-w-xs text-xs leading-relaxed">
+      <p class="text-text-primary/80 max-w-md text-xs leading-relaxed">
         Vui lòng đổi từ khóa tìm kiếm hoặc chọn thẻ lọc khác.
       </p>
     `;

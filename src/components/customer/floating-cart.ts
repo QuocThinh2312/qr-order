@@ -1,6 +1,26 @@
 import { formatCurrency } from '@/utils/formatCurrency';
 
-export function createFloatingCart(cartItemCount: number, tableId: number, amount: number): HTMLElement {
+export function updateFloatingCart(floatingCartEl: HTMLElement, totalItems: number, totalPrice: number): void {
+  if (totalItems <= 0) {
+    floatingCartEl.remove();
+    return;
+  }
+
+  const countEl = floatingCartEl.querySelector<HTMLSpanElement>('[data-cart-count]');
+  const amountEl = floatingCartEl.querySelector<HTMLParagraphElement>('[data-cart-amount]');
+  if (!countEl || !amountEl) {
+    return;
+  }
+
+  countEl.textContent = String(totalItems);
+  countEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], {
+    duration: 200,
+    easing: 'ease-out',
+  });
+  amountEl.textContent = String(formatCurrency(totalPrice));
+}
+
+export function createFloatingCart(cartItemCount: number, tableNumber: number, totalPrice: number): HTMLElement {
   const asideEl = document.createElement('aside');
 
   if (!cartItemCount) {
@@ -14,15 +34,28 @@ export function createFloatingCart(cartItemCount: number, tableId: number, amoun
   const divEl = document.createElement('div');
   divEl.className =
     '@container bg-primary flex items-center justify-between gap-3 rounded-full px-4 py-2 text-white shadow-lg';
-  divEl.innerHTML += getFloatingCartDetailsHTML(cartItemCount, tableId, amount);
-  divEl.innerHTML += getSubmitOrderButtonHTML();
+  divEl.innerHTML = `${getFloatingCartDetailsHTML(cartItemCount, tableNumber, totalPrice)}${getSubmitOrderButtonHTML()}`;
 
   asideEl.append(divEl);
 
   return asideEl;
 }
 
-function getFloatingCartDetailsHTML(cartItemCount: number, tableId: number, amount: number): string {
+export function animateFloatingCart(floatingCartEl: HTMLElement): void {
+  floatingCartEl.animate(
+    [
+      { opacity: 0, transform: 'translateY(100%)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ],
+    {
+      duration: 200,
+      easing: 'ease-out',
+      fill: 'forwards',
+    },
+  );
+}
+
+function getFloatingCartDetailsHTML(cartItemCount: number, tableNumber: number, totalPrice: number): string {
   return `
     <div class="flex items-center gap-2.5">
       <div class="relative flex size-10 md:size-12 shrink-0 items-center justify-center rounded-full bg-white/20">
@@ -34,13 +67,14 @@ function getFloatingCartDetailsHTML(cartItemCount: number, tableId: number, amou
         </svg>
 
         <span
+          data-cart-count
           class="text-text-primary absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-[#FEA619] text-3xs font-bold tabular-nums"
         >${cartItemCount}</span>
       </div>
 
       <div>
-        <p class="text-menu-badge text-2xs font-bold tracking-wider uppercase">Giỏ hàng bàn ${tableId}</p>
-        <p class="text-lg leading-tight font-extrabold tabular-nums">${formatCurrency(amount)}đ</p>
+        <p class="text-menu-badge text-2xs font-bold tracking-wider uppercase">Giỏ hàng bàn ${tableNumber}</p>
+        <p data-cart-amount class="text-lg leading-tight font-extrabold tabular-nums">${formatCurrency(totalPrice)}đ</p>
       </div>
     </div>
   `;

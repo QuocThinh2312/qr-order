@@ -11,11 +11,14 @@ import {
 } from './menu.view';
 import { mountCustomerLayout } from '@/layouts/customer.layout';
 import { updateActiveBottomNav } from '@/components/customer/bottom-nav';
-import { createFloatingCart } from '@/components/customer/floating-cart';
+import { createFloatingCart, updateFloatingCart, animateFloatingCart } from '@/components/customer/floating-cart';
 import type { MenuApiData } from '@/types/dish.types';
 import type { MenuData, MenuFilterState } from './menu.types';
 import { normalizeCategoriesList } from '@/utils/normalizeDishData';
-import { isMenuFilterTag } from '@/utils/menu-filters';
+import { isMenuFilterTag } from '@/utils/menuFilters';
+import { isDishAvailable } from '@/utils/checkDishState';
+import { cartStore } from '@/store/cart.store';
+import { showCartToast, triggerAddToCartBtnFeedback } from '@/utils/cartAnimation';
 
 export function mountMenuPage(root: HTMLElement): void {
   const mainEl = mountCustomerLayout(root);
@@ -26,8 +29,7 @@ export function mountMenuPage(root: HTMLElement): void {
 
   const searchForm = createSearchForm();
   const promotionBanner = createPromotionBanner(20);
-  const floatingCart = createFloatingCart(10, 20, 123456);
-  mainEl.append(searchForm, promotionBanner, containerEl, floatingCart);
+  mainEl.append(searchForm, promotionBanner, containerEl);
 
   let menuListEl: HTMLElement | null = null;
   let menuData: MenuData | null = null;
@@ -61,8 +63,23 @@ export function mountMenuPage(root: HTMLElement): void {
       menuListEl.replaceChildren(...dishList);
       containerEl.replaceChildren(filtersEl, tabListEl, menuListEl);
 
+      const totalItems = cartStore.getTotalItems();
+      const totalPrice = cartStore.getTotalPrice(categoryDishesMap);
+      const existingFloatingCart = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
+
+      if (totalItems > 0) {
+        if (existingFloatingCart) {
+          updateFloatingCart(existingFloatingCart, totalItems, totalPrice);
+        } else {
+          const floatingCart = createFloatingCart(totalItems, 20, totalPrice);
+          mainEl.append(floatingCart);
+          mainEl.classList.replace('pb-14', 'pb-30');
+        }
+      }
+
       tabListEl.addEventListener('click', handleTabClick);
       filtersEl.addEventListener('click', handleFilterClick);
+      menuListEl.addEventListener('click', handleAddToCartClick);
     } catch {
       if (!containerEl.isConnected) {
         return;
@@ -86,7 +103,7 @@ export function mountMenuPage(root: HTMLElement): void {
     }
 
     const target = e.target;
-    if (!(target instanceof HTMLElement)) {
+    if (!(target instanceof Element)) {
       return;
     }
 
@@ -122,7 +139,7 @@ export function mountMenuPage(root: HTMLElement): void {
     }
 
     const target = e.target;
-    if (!(target instanceof HTMLElement)) {
+    if (!(target instanceof Element)) {
       return;
     }
 
@@ -156,8 +173,52 @@ export function mountMenuPage(root: HTMLElement): void {
     if (!menuListEl || !menuData) {
       return;
     }
-    const { categoryDishesMap } = menuData;
-    const dishList = createDishList(categoryDishesMap, filterState);
+    const dishList = createDishList(menuData.categoryDishesMap, filterState);
     menuListEl.replaceChildren(...dishList);
+  }
+
+  function handleAddToCartClick(e: MouseEvent): void {
+    const target = e.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    const addToCartBtn = target.closest('button[data-action="add-to-cart"]');
+    if (!(addToCartBtn instanceof HTMLButtonElement)) {
+      return;
+    }
+
+    const dishItem = target.closest('article[data-dish-id][data-category-id]');
+    if (!(dishItem instanceof HTMLElement)) {
+      return;
+    }
+
+    const dishId = dishItem.dataset.dishId;
+    const categoryId = dishItem.dataset.categoryId;
+    if (!dishId || !categoryId || !menuData) {
+      return;
+    }
+
+    const dish = menuData.categoryDishesMap[categoryId]?.find((item) => item.id === dishId);
+    if (!dish || !isDishAvailable(dishId, categoryId, menuData)) {
+      return;
+    }
+
+    cartStore.addItem(dishId);
+    triggerAddToCartBtnFeedback(addToCartBtn);
+    showCartToast(dish.name);
+
+    const currFloatingCart = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
+    const totalItems = cartStore.getTotalItems();
+    const totalPrice = cartStore.getTotalPrice(menuData.categoryDishesMap);
+
+    if (currFloatingCart instanceof HTMLElement) {
+      updateFloatingCart(currFloatingCart, totalItems, totalPrice);
+    } else {
+      const floatingCart = createFloatingCart(totalItems, 20, totalPrice);
+      mainEl.append(floatingCart);
+      mainEl.classList.replace('pb-14', 'pb-30');
+      animateFloatingCart(floatingCart);
+    }
   }
 }

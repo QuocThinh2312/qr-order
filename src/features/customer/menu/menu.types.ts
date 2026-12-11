@@ -1,5 +1,5 @@
 import type { Dish } from '@/types/dish.types';
-import type { MenuFilterTag } from '@/utils/menu-filters';
+import type { MenuFilterTag } from '@/utils/menuFilters';
 
 export interface MenuData {
   dishTags: Set<MenuFilterTag>;

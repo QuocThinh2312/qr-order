@@ -7,7 +7,7 @@ export function mountCustomerLayout(root: HTMLElement): HTMLElement {
   if (!mainEl) {
     root.innerHTML = `
       ${getHeaderHTML(20, 1)}
-      <main id="customer-content" class="@container container flex-1 flex flex-col gap-4 sm:gap-6 p-4 pb-30"></main>
+      <main id="customer-content" class="@container container flex-1 flex flex-col gap-4 sm:gap-6 p-4 pb-14"></main>
       ${getBottomNavHTML()};
     `;
 

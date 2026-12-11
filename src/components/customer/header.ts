@@ -1,4 +1,4 @@
-export function getHeaderHTML(tableId: number, areaId: number): string {
+export function getHeaderHTML(tableNumber: number, areaNumber: number): string {
   return `
       <header class="bg-header-footer-bg w-full py-3">
         <div class="container flex items-end justify-between gap-3">
@@ -8,7 +8,7 @@ export function getHeaderHTML(tableId: number, areaId: number): string {
               <span 
                 class="bg-menu-badge text-text-secondary inline-flex shrink-0 items-center rounded-full px-2 py-1 text-xs font-medium"
               >
-                Bàn ${tableId} • Khu vực ${areaId}
+                Bàn ${tableNumber} • Khu vực ${areaNumber}
               </span>
             </div>
 
