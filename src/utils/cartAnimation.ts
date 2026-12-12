@@ -25,7 +25,7 @@ export function triggerAddToCartBtnFeedback(btn: HTMLButtonElement): void {
     window.clearTimeout(existingTimer);
   } else {
     btn.classList.remove('bg-primary');
-    btn.classList.add('bg-emerald-600');
+    btn.classList.add('bg-positive');
     btn.innerHTML = CHECK_ICON_SVG;
   }
 
@@ -35,7 +35,7 @@ export function triggerAddToCartBtnFeedback(btn: HTMLButtonElement): void {
   });
 
   const timerId = window.setTimeout(() => {
-    btn.classList.remove('bg-emerald-600');
+    btn.classList.remove('bg-positive');
     btn.classList.add('bg-primary');
     btn.innerHTML = PLUS_ICON_SVG;
     activeBtnTimers.delete(btn);
@@ -62,7 +62,7 @@ export function showCartToast(dishName: string): void {
 
     const pillEl = document.createElement('div');
     pillEl.className =
-      'bg-text-secondary inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold max-w-full text-white shadow-lg';
+      'bg-text-secondary inline-flex items-center gap-2 rounded-full px-4 py-2 max-w-full text-white shadow-lg';
     pillEl.innerHTML = `
       <span class="flex size-4 sm:size-6 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
         <svg class="size-2.5 sm:size-3.75" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -72,7 +72,7 @@ export function showCartToast(dishName: string): void {
           />
         </svg>
       </span>
-      <span data-toast-message class="flex min-w-0 items-center gap-1 text-sm"></span>
+      <span data-toast-message class="flex min-w-0 items-center gap-1 font-medium text-sm"></span>
     `;
 
     toastWrapper.append(pillEl);
@@ -83,7 +83,7 @@ export function showCartToast(dishName: string): void {
   if (messageEl) {
     messageEl.innerHTML = `
       <span class="shrink-0">Đã thêm</span>
-      <span class="min-w-0 truncate font-bold text-[#FDBA74]">${dishName}</span>
+      <span class="min-w-0 truncate font-semibold text-[#FDBA74]">${dishName}</span>
       <span class="shrink-0">vào giỏ</span>
     `;
   }

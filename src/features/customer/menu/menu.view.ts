@@ -344,7 +344,7 @@ export function createMenuErrorState(
     </button>
   `;
 
-  const messageEl = divEl.querySelector<HTMLParagraphElement>('[data-error-message]');
+  const messageEl = divEl.querySelector<HTMLParagraphElement>('p[data-error-message]');
   if (messageEl) {
     messageEl.textContent = message;
   }
