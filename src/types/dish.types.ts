@@ -1,25 +1,6 @@
 export interface MenuApiData {
-  categories: CategoryDto[];
-  totalItems: number;
-}
-
-export interface CategoryDto {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  icon: string;
-  image: Image;
   items: DishDto[];
-}
-
-export interface Category {
-  id: string;
-  name: string;
-}
-
-export interface Image {
-  url: string;
+  total: number;
 }
 
 export interface DishDto {
@@ -36,6 +17,7 @@ export interface DishDto {
   isAvailable: boolean;
   preparationTimeMinutes: number;
   optionGroups: OptionGroup[];
+  category: Category;
 }
 
 export interface Dish {
@@ -52,6 +34,17 @@ export interface Dish {
   isAvailable: boolean;
   preparationTimeMinutes: number;
   optionGroups: OptionGroup[];
+  category: Category;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface Image {
+  url: string;
 }
 
 export interface OptionGroup {

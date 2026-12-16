@@ -1,0 +1,5 @@
+export const BILLING_CONFIG = {
+  SERVICE_FEE_PERCENT: 5,
+  VAT_PERCENT: 8,
+  DISCOUNT_PERCENT: 10,
+} as const;

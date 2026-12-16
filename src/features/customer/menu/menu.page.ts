@@ -3,7 +3,7 @@ import {
   createSearchForm,
   createPromotionBanner,
   createMenuFilters,
-  createDishList,
+  createDishEleList,
   createMenuListContainer,
   createTablist,
   getSkeletonHTML,
@@ -14,7 +14,7 @@ import { updateActiveBottomNav } from '@/components/customer/bottom-nav';
 import { createFloatingCart, updateFloatingCart, animateFloatingCart } from '@/components/customer/floating-cart';
 import type { MenuApiData } from '@/types/dish.types';
 import type { MenuData, MenuFilterState } from './menu.types';
-import { normalizeCategoriesList } from '@/utils/normalizeDishData';
+import { normalizeDishes } from '@/utils/normalizeDishes';
 import { isMenuFilterTag } from '@/utils/menuFilters';
 import { isDishAvailable } from '@/utils/checkDishState';
 import { cartStore } from '@/store/cart.store';
@@ -48,7 +48,7 @@ export function mountMenuPage(root: HTMLElement): void {
         return;
       }
 
-      menuData = normalizeCategoriesList(data.categories);
+      menuData = normalizeDishes(data.items);
       const { dishTags, categoryDishesMap, categoryNameById } = menuData;
 
       filterState.activeTag = dishTags.values().next().value ?? 'all';
@@ -58,13 +58,13 @@ export function mountMenuPage(root: HTMLElement): void {
       const tabListEl = createTablist(categoryDishesMap, categoryNameById, filterState.activeCategoryId);
 
       menuListEl = createMenuListContainer();
-      const dishList = createDishList(categoryDishesMap, filterState);
-
+      const dishList = createDishEleList(categoryDishesMap, filterState);
       menuListEl.replaceChildren(...dishList);
+
       containerEl.replaceChildren(filtersEl, tabListEl, menuListEl);
 
       const totalItems = cartStore.getTotalItems();
-      const totalPrice = cartStore.getTotalPrice(categoryDishesMap);
+      const totalPrice = cartStore.getSubtotal();
       const existingFloatingCart = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
 
       if (totalItems > 0) {
@@ -173,7 +173,7 @@ export function mountMenuPage(root: HTMLElement): void {
     if (!menuListEl || !menuData) {
       return;
     }
-    const dishList = createDishList(menuData.categoryDishesMap, filterState);
+    const dishList = createDishEleList(menuData.categoryDishesMap, filterState);
     menuListEl.replaceChildren(...dishList);
   }
 
@@ -204,15 +204,15 @@ export function mountMenuPage(root: HTMLElement): void {
       return;
     }
 
-    cartStore.addItem(dishId);
+    cartStore.addItem(dish);
     triggerAddToCartBtnFeedback(addToCartBtn);
     showCartToast(dish.name);
 
     const currFloatingCart = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
     const totalItems = cartStore.getTotalItems();
-    const totalPrice = cartStore.getTotalPrice(menuData.categoryDishesMap);
+    const totalPrice = cartStore.getSubtotal();
 
-    if (currFloatingCart instanceof HTMLElement) {
+    if (currFloatingCart) {
       updateFloatingCart(currFloatingCart, totalItems, totalPrice);
     } else {
       const floatingCart = createFloatingCart(totalItems, 20, totalPrice);

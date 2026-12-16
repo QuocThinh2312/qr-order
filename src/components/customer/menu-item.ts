@@ -85,7 +85,7 @@ function getDishImageHTML(dish: Dish): string {
 
     <div
       aria-hidden="true"
-      class="${dish.isAvailable ? 'hidden' : 'flex'} bg-menu-item-unavailable absolute inset-0 z-10 cursor-not-allowed backdrop-grayscale-[0.65]"
+      class="${dish.isAvailable ? 'hidden' : 'block'} bg-menu-item-unavailable absolute inset-0 z-10 cursor-not-allowed backdrop-grayscale-[0.65]"
     ></div>
   `;
 }

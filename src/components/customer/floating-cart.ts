@@ -17,13 +17,13 @@ export function updateFloatingCart(floatingCartEl: HTMLElement, totalItems: numb
     duration: 200,
     easing: 'ease-out',
   });
-  amountEl.textContent = String(formatCurrency(totalPrice));
+  amountEl.textContent = `${formatCurrency(totalPrice)}đ`;
 }
 
 export function createFloatingCart(cartItemCount: number, tableNumber: number, totalPrice: number): HTMLElement {
   const asideEl = document.createElement('aside');
 
-  if (!cartItemCount) {
+  if (cartItemCount <= 0) {
     return asideEl;
   }
 

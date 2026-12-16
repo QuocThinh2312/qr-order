@@ -1,6 +1,6 @@
 import type { Dish } from '@/types/dish.types';
 import { FOOD_TAG_LABELS, isMenuFilterTag, type MenuFilterTag } from '@/utils/menuFilters';
-import { createDishCard } from '@/components/customer/dish-card';
+import { createDishCard } from '@/components/customer/menu-item';
 import type { MenuFilterState } from './menu.types';
 
 export function createSearchForm(): HTMLElement {
@@ -116,7 +116,10 @@ export function createMenuListContainer(): HTMLElement {
   return sectionEl;
 }
 
-export function createDishList(categoryDishesMap: Record<string, Dish[]>, filterState: MenuFilterState): HTMLElement[] {
+export function createDishEleList(
+  categoryDishesMap: Record<string, Dish[]>,
+  filterState: MenuFilterState,
+): HTMLElement[] {
   const dishList: HTMLElement[] = [];
   const { activeTag, activeCategoryId } = filterState;
   const dishes =
