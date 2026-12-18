@@ -1,3 +1,5 @@
+import { ROUTES } from '@/constants/routes.constants';
+
 export function getBottomNavHTML(): string {
   return `
     <nav aria-label="Main navigation" class="bg-header-footer-bg fixed inset-x-0 bottom-0 z-40">
@@ -5,7 +7,7 @@ export function getBottomNavHTML(): string {
           <ul class="text-text-primary grid grid-cols-3 @xs:grid-cols-4">
           <li>
             <a
-              href="/menu"
+              href="${ROUTES.MENU}"
               data-navigo
               class="aria-[current=page]:text-primary flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition active:scale-95 aria-[current=page]:font-bold"
             >
@@ -29,7 +31,7 @@ export function getBottomNavHTML(): string {
 
           <li>
             <a
-              href="/cart"
+              href="${ROUTES.CART}"
               data-navigo
               class="aria-[current=page]:text-primary flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition active:scale-95 aria-[current=page]:font-bold"
             >
@@ -60,7 +62,7 @@ export function getBottomNavHTML(): string {
 
           <li>
             <a
-              href="/tracking"
+              href="${ROUTES.TRACKING}"
               data-navigo
               class="aria-[current=page]:text-primary flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition active:scale-95 aria-[current=page]:font-bold"
             >

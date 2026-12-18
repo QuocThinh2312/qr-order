@@ -1,15 +1,52 @@
 import type { Dish } from '@/types/dish.types';
 import type { CartItems, CartItem, CartSummary } from '@/types/cart.types';
 import { getLocalStorage, setLocalStorage } from '@/utils/storage';
-import { BILLING_CONFIG } from '@/constant/billing';
+import { BILLING_CONFIG } from '@/constants/billing.constants';
+import { STORAGE_KEYS } from '@/constants/storage.constants';
 
-const CART_STORAGE_KEY = 'cart_items';
-const cartItems: CartItems = getLocalStorage<CartItems>(CART_STORAGE_KEY, {
+const cartItems = getLocalStorage<CartItems>(STORAGE_KEYS.CART, {
   items: [],
   note: '',
 });
 
+type CartListener = (cartSummary: CartSummary) => void;
+const listeners = new Set<CartListener>();
+
+function persistAndNotify(): void {
+  setLocalStorage(STORAGE_KEYS.CART, cartItems);
+  const cartSummary = cartStore.getSummary();
+  listeners.forEach((listener) => {
+    listener(cartSummary);
+  });
+}
+
 export const cartStore = {
+  subscribe(listener: CartListener): () => void {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+
+  saveItemNote(dishId: string, note: string): void {
+    for (const item of cartItems.items) {
+      if (item.menuItemId === dishId) {
+        item.note = note;
+        break;
+      }
+    }
+    persistAndNotify();
+  },
+
+  saveKitchenNote(note: string): void {
+    cartItems.note = note;
+    persistAndNotify();
+  },
+
+  getKitchenNote(): string {
+    return cartItems.note ?? '';
+  },
+
   getItems(): CartItem[] {
     return cartItems.items;
   },
@@ -29,23 +66,29 @@ export const cartStore = {
     return subtotal;
   },
 
-  updateQuantity(action: string, dishId: string): number {
-    const ACTION_CONFIG: Record<string, number> = {
-      increase: 1,
-      decrease: -1,
-    };
-
+  getQuantityById(dishId: string): number {
     let qty = 0;
     for (const item of cartItems.items) {
       if (item.menuItemId === dishId) {
-        item.quantity += ACTION_CONFIG[action] ?? 0;
         qty = item.quantity;
         break;
       }
     }
-
-    setLocalStorage(CART_STORAGE_KEY, cartItems);
     return qty;
+  },
+
+  updateQuantity(action: 'increase' | 'decrease', dishId: string): void {
+    for (const item of cartItems.items) {
+      if (item.menuItemId === dishId) {
+        item.quantity += action === 'increase' ? 1 : -1;
+
+        if (item.quantity <= 0) {
+          this.removeItem(dishId);
+        }
+        break;
+      }
+    }
+    persistAndNotify();
   },
 
   addItem({ id, name, price, imageUrl }: Dish): void {
@@ -62,17 +105,17 @@ export const cartStore = {
       imageUrl,
     };
     cartItems.items.push(newItem);
-    setLocalStorage(CART_STORAGE_KEY, cartItems);
+    persistAndNotify();
   },
 
   removeItem(dishId: string): void {
     cartItems.items = cartItems.items.filter((item) => item.menuItemId !== dishId);
-    setLocalStorage(CART_STORAGE_KEY, cartItems);
+    persistAndNotify();
   },
 
   clear() {
     cartItems.items = [];
-    setLocalStorage(CART_STORAGE_KEY, cartItems);
+    persistAndNotify();
   },
 
   getTotalItems() {
@@ -94,7 +137,9 @@ export const cartStore = {
     const vat = Math.round((subtotal + serviceFee) * VAT_RATE);
     const discountAmount = Math.round((subtotal + serviceFee + vat) * DISCOUNT_RATE);
     return {
+      items: this.getItems(),
       cartTotalItems: this.getTotalItems(),
+      kitchenNote: this.getKitchenNote(),
       subtotal,
       serviceFee,
       vat,

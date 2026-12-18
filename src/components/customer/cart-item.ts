@@ -1,9 +1,11 @@
-import type { CartItem } from '@/types/cart.types';
 import { formatCurrency } from '@/utils/formatCurrency';
+import { BILLING_CONFIG } from '@/constants/billing.constants';
+import type { CartItem } from '@/types/cart.types';
 
 export function updateCartItem(cartItemEl: HTMLElement, itemCount: number, itemSubtotal: number): void {
   if (itemCount <= 0) {
-    cartItemEl.remove();
+    const cartItemContainerEl = cartItemEl.closest('li');
+    cartItemContainerEl?.remove();
     return;
   }
 
@@ -31,7 +33,7 @@ export function createCartItem(dish: CartItem): HTMLElement {
       ${getDishImgHTML(String(dish.imageUrl), String(dish.name))}
 
       <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-        ${getDishDetailsHTML(String(dish.name), Number(dish.unitPrice) * dish.quantity)}
+        ${getDishDetailsHTML(String(dish.name), Number(dish.unitPrice) * dish.quantity, dish.note ?? '')}
       </div>
     </div>
 
@@ -104,7 +106,7 @@ function getDishImgHTML(imageUrl: string, dishName: string): string {
   `;
 }
 
-function getDishDetailsHTML(dishName: string, dishSubtotal: number): string {
+function getDishDetailsHTML(dishName: string, dishSubtotal: number, note: string): string {
   return `
     <div class="flex items-start justify-between gap-2">
       <h3 class="text-text-secondary text-lg leading-snug font-bold">${dishName}</h3>
@@ -146,9 +148,9 @@ function getDishDetailsHTML(dishName: string, dishSubtotal: number): string {
       <input
         type="text"
         data-item-note
-        maxlength="100"
-        value=""
+        maxlength="${BILLING_CONFIG.MAX_KITCHEN_NOTE_LENGTH}"
         placeholder="Thêm ghi chú cho món này..."
+        value="${note}"
         aria-label="Ghi chú cho ${dishName}"
         class="text-text-secondary placeholder:text-text-primary/60 min-w-0 flex-1 bg-transparent text-xs outline-none"
       />

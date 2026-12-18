@@ -1,7 +1,7 @@
-import type { Dish } from '@/types/dish.types';
 import { FOOD_TAG_LABELS, isMenuFilterTag, type MenuFilterTag } from '@/utils/menuFilters';
 import { createDishCard } from '@/components/customer/menu-item';
 import type { MenuFilterState } from './menu.types';
+import type { Dish } from '@/types/dish.types';
 
 export function createSearchForm(): HTMLElement {
   const searchEl = document.createElement('search');
@@ -62,7 +62,7 @@ export function createPromotionBanner(tableNumber: number): HTMLElement {
   return sectionEl;
 }
 
-export function createMenuFilters(dishTags: Set<MenuFilterTag>, activeFilterTag: string | undefined): HTMLDivElement {
+export function createMenuFilters(dishTags: Set<MenuFilterTag>, activeFilterTag: string): HTMLDivElement {
   const divEl = document.createElement('div');
   divEl.setAttribute('role', 'group');
   divEl.setAttribute('aria-label', 'Lọc nhanh món ăn');

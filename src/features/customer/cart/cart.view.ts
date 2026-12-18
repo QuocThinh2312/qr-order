@@ -1,8 +1,8 @@
-import { cartStore } from '@/store/cart.store';
 import { createCartItem } from '@/components/customer/cart-item';
-import { BILLING_CONFIG } from '@/constant/billing';
+import { BILLING_CONFIG } from '@/constants/billing.constants';
 import { formatCurrency } from '@/utils/formatCurrency';
-import type { CartSummary } from '@/types/cart.types';
+import { ROUTES } from '@/constants/routes.constants';
+import type { CartSummary, CartItem } from '@/types/cart.types';
 
 export function createTableOrderInfo(tableNumber: number, areaNumber: number): HTMLElement {
   const headerEl = document.createElement('header');
@@ -50,14 +50,12 @@ export function updateCartTotalCount(cartTotalCountEl: HTMLSpanElement, totalCar
   cartTotalCountEl.textContent = String(Math.max(0, totalCartItems));
 }
 
-function createCartItemList(): HTMLElement {
+function createCartItemList(cartItems: CartItem[]): HTMLElement {
   const listEl = document.createElement('ul');
-  listEl.setAttribute('data-cart', '');
-  listEl.className = 'flex flex-col gap-4 sm:gap-6';
+  listEl.className = 'grid grid-cols-1 @2xl:grid-cols-2 gap-4 sm:gap-6';
 
-  const dishes = cartStore.getItems();
-  dishes.forEach((dish) => {
-    const dishItem = createCartItem(dish);
+  cartItems.forEach((cartItem) => {
+    const dishItem = createCartItem(cartItem);
     listEl.append(dishItem);
   });
 
@@ -66,7 +64,7 @@ function createCartItemList(): HTMLElement {
 
 function createAddMoreDishesLink(): HTMLAnchorElement {
   const linkEl = document.createElement('a');
-  linkEl.href = '/menu';
+  linkEl.href = ROUTES.MENU;
   linkEl.setAttribute('data-navigo', '');
   linkEl.className =
     'bg-menu-surface/80 text-primary flex w-full touch-manipulation items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition active:scale-[0.95]';
@@ -91,24 +89,26 @@ function createAddMoreDishesLink(): HTMLAnchorElement {
   return linkEl;
 }
 
-export function createCartItemsSection(): HTMLElement {
+export function createCartItemsSection(cartSummary: CartSummary): HTMLElement {
   const sectionEl = document.createElement('section');
   sectionEl.setAttribute('aria-labelledby', 'selected-dishes-heading');
   sectionEl.className = `flex flex-col gap-4 sm:gap-6`;
 
-  sectionEl.append(
-    createCartItemsSectionHeading(cartStore.getTotalItems()),
-    createCartItemList(),
-    createAddMoreDishesLink(),
-  );
+  const { items, cartTotalItems } = cartSummary;
+  const cartItemsSectionHeading = createCartItemsSectionHeading(cartTotalItems);
+  const cartItemList = createCartItemList(items);
+  const addMoreDishesLink = createAddMoreDishesLink();
+  sectionEl.append(cartItemsSectionHeading, cartItemList, addMoreDishesLink);
 
   return sectionEl;
 }
 
-export function createKitchenNote(): HTMLElement {
+export function createKitchenNote(note: string): HTMLElement {
   const sectionEl = document.createElement('section');
   sectionEl.setAttribute('aria-labelledby', 'kitchen-note-heading');
   sectionEl.className = `border-menu-surface flex flex-col gap-2.5 rounded-xl border bg-white p-4 shadow-2xs sm:p-5`;
+
+  const { MAX_KITCHEN_NOTE_LENGTH } = BILLING_CONFIG;
 
   sectionEl.innerHTML = `
     <div class="flex items-center gap-2">
@@ -130,15 +130,15 @@ export function createKitchenNote(): HTMLElement {
     <p class="text-text-primary text-xs">Thành phần dị ứng, khẩu vị đặc biệt hoặc thứ tự dọn món.</p>
 
     <div>
-      <label for="kitchen-note" class="sr-only">Ghi chú riêng gửi Bếp trưởng</label>
+      <label for="kitchen-note" class="sr-only">Ghi chú gửi Bếp</label>
       <textarea
         id="kitchen-note"
         name="kitchenNote"
         rows="3"
-        maxlength="120"
+        maxlength="${MAX_KITCHEN_NOTE_LENGTH}"
         placeholder="Ví dụ: Không hành, ít cay, ưu tiên ra món cho trẻ nhỏ..."
         class="bg-menu-surface/50 text-text-secondary placeholder:text-text-primary/60 focus:border-primary focus:ring-primary/20 w-full resize-none rounded-xl border border-transparent p-3 text-sm leading-relaxed transition outline-none focus:bg-white focus:ring-2"
-      ></textarea>
+      >${note}</textarea>
     </div>
 
     <div class="text-2xs flex items-center justify-between gap-2">
@@ -153,7 +153,7 @@ export function createKitchenNote(): HTMLElement {
         <span>Bếp ưu tiên làm trước</span>
       </span>
 
-      <span data-note-counter class="text-text-primary shrink-0 font-semibold tabular-nums">0/120 ký tự</span>
+      <span data-note-counter class="text-text-primary shrink-0 font-semibold tabular-nums">${note.length}/${MAX_KITCHEN_NOTE_LENGTH} ký tự</span>
     </div>
   `;
 
@@ -180,14 +180,14 @@ export function updatePaymentSummary(paymentSummaryEl: HTMLElement, cartSummary:
   totalEl.textContent = `${formatCurrency(grandTotal)}đ`;
 }
 
-export function createPaymentSummary(): HTMLElement {
+export function createPaymentSummary(cartSummary: CartSummary): HTMLElement {
   const sectionEl = document.createElement('section');
   sectionEl.setAttribute('aria-labelledby', 'payment-summary-heading');
   sectionEl.setAttribute('data-payment-summary', '');
   sectionEl.className = `border-menu-surface flex flex-col gap-3.5 rounded-xl border bg-white p-4 shadow-2xs sm:p-5`;
 
   const { SERVICE_FEE_PERCENT, VAT_PERCENT, DISCOUNT_PERCENT } = BILLING_CONFIG;
-  const { cartTotalItems, subtotal, serviceFee, vat, discountAmount, grandTotal } = cartStore.getSummary();
+  const { cartTotalItems, subtotal, serviceFee, vat, discountAmount, grandTotal } = cartSummary;
 
   sectionEl.innerHTML = `
     <div class="flex items-center justify-between gap-2">
@@ -251,7 +251,7 @@ export function createPaymentSummary(): HTMLElement {
           />
         </svg>
 
-        <span class="truncate">Ưu đãi quét QR tại bàn (-${DISCOUNT_PERCENT}% tổng hóa đơn)</span>
+        <span class="truncate">Quét QR tại bàn: -${DISCOUNT_PERCENT}% hóa đơn</span>
       </div>
 
       <span data-summary-discount class="shrink-0 font-bold tabular-nums">-${formatCurrency(discountAmount)}đ</span>
@@ -283,12 +283,11 @@ export function updateSubmitOrder(submitOrderBtn: HTMLButtonElement, grandTotal:
   submitTotalEl.textContent = `${formatCurrency(grandTotal)}đ`;
 }
 
-export function createSubmitOrder(tableNumber: number): HTMLElement {
+export function createSubmitOrder(cartSummary: CartSummary, tableNumber: number): HTMLElement {
   const footerEl = document.createElement('footer');
   footerEl.className = 'flex flex-col gap-3';
 
-  const { grandTotal } = cartStore.getSummary();
-  const cartTotalItems = cartStore.getTotalItems();
+  const { grandTotal, cartTotalItems } = cartSummary;
   const isAvailable = cartTotalItems > 0;
 
   footerEl.innerHTML = `

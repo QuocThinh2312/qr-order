@@ -12,17 +12,20 @@ import {
 import { mountCustomerLayout } from '@/layouts/customer.layout';
 import { updateActiveBottomNav } from '@/components/customer/bottom-nav';
 import { createFloatingCart, updateFloatingCart, animateFloatingCart } from '@/components/customer/floating-cart';
-import type { MenuApiData } from '@/types/dish.types';
-import type { MenuData, MenuFilterState } from './menu.types';
 import { normalizeDishes } from '@/utils/normalizeDishes';
 import { isMenuFilterTag } from '@/utils/menuFilters';
 import { isDishAvailable } from '@/utils/checkDishState';
 import { cartStore } from '@/store/cart.store';
 import { showCartToast, triggerAddToCartBtnFeedback } from '@/utils/cartAnimation';
+import { router } from '@/router/index';
+import { ROUTES } from '@/constants/routes.constants';
+import type { CartSummary } from '@/types/cart.types';
+import type { MenuApiData } from '@/types/dish.types';
+import type { MenuData, MenuFilterState } from './menu.types';
 
-export function mountMenuPage(root: HTMLElement): void {
+export function mountMenuPage(root: HTMLElement): () => void {
   const mainEl = mountCustomerLayout(root);
-  updateActiveBottomNav(root, '/menu');
+  updateActiveBottomNav(root, ROUTES.MENU);
 
   const containerEl = document.createElement('div');
   containerEl.className = 'flex flex-col gap-4 sm:gap-6';
@@ -38,6 +41,27 @@ export function mountMenuPage(root: HTMLElement): void {
     keyword: '',
     activeCategoryId: '',
   };
+
+  const unsubscribe = cartStore.subscribe(syncFloatingCartUI);
+  syncFloatingCartUI(cartStore.getSummary());
+
+  function syncFloatingCartUI(cartSummary: CartSummary): void {
+    const { cartTotalItems, subtotal } = cartSummary;
+    let floatingCartEl = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
+
+    if (!floatingCartEl && cartTotalItems > 0) {
+      floatingCartEl = createFloatingCart(cartTotalItems, 20, subtotal);
+      mainEl.append(floatingCartEl);
+      mainEl.classList.replace('pb-14', 'pb-30');
+      animateFloatingCart(floatingCartEl);
+    }
+
+    if (!floatingCartEl) {
+      return;
+    }
+
+    updateFloatingCart(floatingCartEl, cartTotalItems, subtotal);
+  }
 
   async function loadMenuContent(): Promise<void> {
     containerEl.innerHTML = getSkeletonHTML();
@@ -63,23 +87,11 @@ export function mountMenuPage(root: HTMLElement): void {
 
       containerEl.replaceChildren(filtersEl, tabListEl, menuListEl);
 
-      const totalItems = cartStore.getTotalItems();
-      const totalPrice = cartStore.getSubtotal();
-      const existingFloatingCart = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
-
-      if (totalItems > 0) {
-        if (existingFloatingCart) {
-          updateFloatingCart(existingFloatingCart, totalItems, totalPrice);
-        } else {
-          const floatingCart = createFloatingCart(totalItems, 20, totalPrice);
-          mainEl.append(floatingCart);
-          mainEl.classList.replace('pb-14', 'pb-30');
-        }
-      }
-
       tabListEl.addEventListener('click', handleTabClick);
       filtersEl.addEventListener('click', handleFilterClick);
       menuListEl.addEventListener('click', handleAddToCartClick);
+
+      router.updatePageLinks();
     } catch {
       if (!containerEl.isConnected) {
         return;
@@ -193,8 +205,7 @@ export function mountMenuPage(root: HTMLElement): void {
       return;
     }
 
-    const dishId = dishItem.dataset.dishId;
-    const categoryId = dishItem.dataset.categoryId;
+    const { dishId, categoryId } = dishItem.dataset;
     if (!dishId || !categoryId || !menuData) {
       return;
     }
@@ -208,17 +219,8 @@ export function mountMenuPage(root: HTMLElement): void {
     triggerAddToCartBtnFeedback(addToCartBtn);
     showCartToast(dish.name);
 
-    const currFloatingCart = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
-    const totalItems = cartStore.getTotalItems();
-    const totalPrice = cartStore.getSubtotal();
-
-    if (currFloatingCart) {
-      updateFloatingCart(currFloatingCart, totalItems, totalPrice);
-    } else {
-      const floatingCart = createFloatingCart(totalItems, 20, totalPrice);
-      mainEl.append(floatingCart);
-      mainEl.classList.replace('pb-14', 'pb-30');
-      animateFloatingCart(floatingCart);
-    }
+    router.updatePageLinks();
   }
+
+  return unsubscribe;
 }

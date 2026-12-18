@@ -1,7 +1,7 @@
 import Navigo from 'navigo';
 import { registerCustomerRoutes } from './customer.routes';
 
-const router = new Navigo('/');
+export const router = new Navigo('/');
 
 export function initRouter(root: HTMLElement): void {
   registerCustomerRoutes(router, root);

@@ -1,3 +1,4 @@
+import { ROUTES } from '@/constants/routes.constants';
 import { formatCurrency } from '@/utils/formatCurrency';
 
 export function updateFloatingCart(floatingCartEl: HTMLElement, totalItems: number, totalPrice: number): void {
@@ -34,7 +35,7 @@ export function createFloatingCart(cartItemCount: number, tableNumber: number, t
   const divEl = document.createElement('div');
   divEl.className =
     '@container bg-primary flex items-center justify-between gap-3 rounded-full px-4 py-2 text-white shadow-lg';
-  divEl.innerHTML = `${getFloatingCartDetailsHTML(cartItemCount, tableNumber, totalPrice)}${getSubmitOrderButtonHTML()}`;
+  divEl.innerHTML = `${getFloatingCartDetailsHTML(cartItemCount, tableNumber, totalPrice)}${getViewCartBtnHTML()}`;
 
   asideEl.append(divEl);
 
@@ -80,10 +81,10 @@ function getFloatingCartDetailsHTML(cartItemCount: number, tableNumber: number, 
   `;
 }
 
-function getSubmitOrderButtonHTML(): string {
+function getViewCartBtnHTML(): string {
   return `
     <a
-      href="/cart"
+      href="${ROUTES.CART}"
       data-navigo
       class="text-primary inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold transition active:scale-95"
     >
