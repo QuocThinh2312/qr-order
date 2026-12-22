@@ -35,14 +35,14 @@ export function createSearchForm(): HTMLElement {
   return searchEl;
 }
 
-export function createPromotionBanner(tableNumber: number): HTMLElement {
+export function createPromotionBanner(tableName: string): HTMLElement {
   const sectionEl = document.createElement('section');
   sectionEl.setAttribute('aria-label', 'Chương trình ưu đãi');
   sectionEl.className =
     '@container from-primary flex items-center justify-between gap-8 rounded-xl bg-linear-to-r to-[#CC4900] p-4 shadow-xs';
   sectionEl.innerHTML = `
     <div class="text-menu-badge flex min-w-0 flex-1 flex-col gap-1">
-      <p class="text-2xs font-bold tracking-wider uppercase">Ưu đãi bàn ${tableNumber}</p>
+      <p class="text-2xs font-bold tracking-wider uppercase">Ưu đãi ${tableName}</p>
       <h2 class="text-lg leading-snug font-semibold text-white">Thưởng thức bữa ăn trọn vị cùng Soju</h2>
       <p class="text-xs">Giảm ngay 15% cho set bò nướng</p>
     </div>

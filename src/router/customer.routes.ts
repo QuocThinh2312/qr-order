@@ -1,6 +1,7 @@
 import type Navigo from 'navigo';
 import { mountMenuPage } from '@/features/customer/menu/menu.page';
 import { mountCartPage } from '@/features/customer/cart/cart.page';
+import { mountHomePage } from '@/features/customer/home/home.page';
 import { ROUTES } from '@/constants/routes.constants';
 
 let cleanupPage: (() => void) | null = null;
@@ -12,6 +13,10 @@ function handleLeave(done: Function): void {
 }
 
 export function registerCustomerRoutes(router: Navigo, root: HTMLElement): void {
+  router.on(ROUTES.HOME, () => {
+    mountHomePage(root);
+  });
+
   router.on(
     ROUTES.MENU,
     () => {

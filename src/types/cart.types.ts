@@ -1,24 +1,24 @@
 export interface CartItems {
   items: CartItem[];
-  note?: string;
+  note: string;
 }
 
 export interface CartItem {
   menuItemId: string;
   quantity: number;
+  note: string;
   name?: string;
   unitPrice?: number;
   imageUrl?: string;
   optionIds?: string[];
-  note?: string;
 }
 
 export interface CartSummary {
-  items: CartItem[];
+  cartItems: CartItems;
   cartTotalItems: number;
   kitchenNote: string;
   subtotal: number;
-  serviceFee: number;
+  serviceCharge: number;
   vat: number;
   discountAmount: number;
   grandTotal: number;

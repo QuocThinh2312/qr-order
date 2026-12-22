@@ -1,14 +1,14 @@
-export function getHeaderHTML(tableNumber: number, areaNumber: number): string {
+export function getHeaderHTML(restaurantName: string, tableName: string, areaName: string): string {
   return `
-      <header class="bg-header-footer-bg w-full py-3">
+      <header class="bg-header-footer-bg w-full py-3 lg:hidden">
         <div class="container flex items-end justify-between gap-3">
           <div class="@container flex min-w-0 flex-1 flex-col gap-1">
             <div class="flex flex-wrap flex-col-reverse items-start @3xs:flex-row @3xs:items-center gap-3">
-              <h1 class="text-primary truncate text-lg font-bold tracking-tight">TNT Kitchen</h1>
+              <h1 class="text-primary truncate text-lg font-bold tracking-tight">${restaurantName}</h1>
               <span 
                 class="bg-menu-badge text-text-secondary inline-flex shrink-0 items-center rounded-full px-2 py-1 text-xs font-medium"
               >
-                Bàn ${tableNumber} • Khu vực ${areaNumber}
+                ${tableName} • ${areaName}
               </span>
             </div>
 

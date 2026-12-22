@@ -9,7 +9,7 @@ export function updateCartItem(cartItemEl: HTMLElement, itemCount: number, itemS
     return;
   }
 
-  const countEl = cartItemEl.querySelector<HTMLSpanElement>('[data-item-qty]');
+  const countEl = cartItemEl.querySelector<HTMLElement>('[data-item-qty]');
   const subtotalEl = cartItemEl.querySelector<HTMLParagraphElement>('[data-item-subtotal]');
   if (!countEl || !subtotalEl) {
     return;
@@ -33,7 +33,7 @@ export function createCartItem(dish: CartItem): HTMLElement {
       ${getDishImgHTML(String(dish.imageUrl), String(dish.name))}
 
       <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-        ${getDishDetailsHTML(String(dish.name), Number(dish.unitPrice) * dish.quantity, dish.note ?? '')}
+        ${getDishDetailsHTML(String(dish.name), Number(dish.unitPrice) * dish.quantity, dish.note)}
       </div>
     </div>
 
@@ -68,12 +68,13 @@ function getDishActionsHTML(dishName: string, dishQuantity: number): string {
         </svg>
       </button>
 
-      <span
+      <output
         data-item-qty
         aria-live="polite"
         class="text-text-secondary min-w-5 text-center text-lg font-bold tabular-nums select-none"
-        >${dishQuantity}</span
       >
+        ${dishQuantity}
+      </output>
 
       <button
         data-action="increase-qty"

@@ -21,7 +21,7 @@ export function updateFloatingCart(floatingCartEl: HTMLElement, totalItems: numb
   amountEl.textContent = `${formatCurrency(totalPrice)}đ`;
 }
 
-export function createFloatingCart(cartItemCount: number, tableNumber: number, totalPrice: number): HTMLElement {
+export function createFloatingCart(cartItemCount: number, tableName: string, totalPrice: number): HTMLElement {
   const asideEl = document.createElement('aside');
 
   if (cartItemCount <= 0) {
@@ -35,7 +35,7 @@ export function createFloatingCart(cartItemCount: number, tableNumber: number, t
   const divEl = document.createElement('div');
   divEl.className =
     '@container bg-primary flex items-center justify-between gap-3 rounded-full px-4 py-2 text-white shadow-lg';
-  divEl.innerHTML = `${getFloatingCartDetailsHTML(cartItemCount, tableNumber, totalPrice)}${getViewCartBtnHTML()}`;
+  divEl.innerHTML = `${getFloatingCartDetailsHTML(cartItemCount, tableName, totalPrice)}${getViewCartBtnHTML()}`;
 
   asideEl.append(divEl);
 
@@ -56,7 +56,7 @@ export function animateFloatingCart(floatingCartEl: HTMLElement): void {
   );
 }
 
-function getFloatingCartDetailsHTML(cartItemCount: number, tableNumber: number, totalPrice: number): string {
+function getFloatingCartDetailsHTML(cartItemCount: number, tableName: string, totalPrice: number): string {
   return `
     <div class="flex items-center gap-2.5">
       <div class="relative flex size-10 md:size-12 shrink-0 items-center justify-center rounded-full bg-white/20">
@@ -74,7 +74,7 @@ function getFloatingCartDetailsHTML(cartItemCount: number, tableNumber: number, 
       </div>
 
       <div>
-        <p class="text-menu-badge text-2xs font-bold tracking-wider uppercase">Giỏ hàng bàn ${tableNumber}</p>
+        <p class="text-menu-badge text-2xs font-bold tracking-wider uppercase">Giỏ hàng ${tableName}</p>
         <p data-cart-amount class="text-lg leading-tight font-extrabold tabular-nums">${formatCurrency(totalPrice)}đ</p>
       </div>
     </div>

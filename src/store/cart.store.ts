@@ -43,10 +43,6 @@ export const cartStore = {
     persistAndNotify();
   },
 
-  getKitchenNote(): string {
-    return cartItems.note ?? '';
-  },
-
   getItems(): CartItem[] {
     return cartItems.items;
   },
@@ -103,6 +99,7 @@ export const cartStore = {
       name,
       unitPrice: price,
       imageUrl,
+      note: '',
     };
     cartItems.items.push(newItem);
     persistAndNotify();
@@ -115,6 +112,7 @@ export const cartStore = {
 
   clear() {
     cartItems.items = [];
+    cartItems.note = '';
     persistAndNotify();
   },
 
@@ -133,18 +131,18 @@ export const cartStore = {
     const DISCOUNT_RATE = DISCOUNT_PERCENT / 100;
 
     const subtotal = this.getSubtotal();
-    const serviceFee = Math.round(subtotal * SERVICE_FEE_RATE);
-    const vat = Math.round((subtotal + serviceFee) * VAT_RATE);
-    const discountAmount = Math.round((subtotal + serviceFee + vat) * DISCOUNT_RATE);
+    const serviceCharge = Math.round(subtotal * SERVICE_FEE_RATE);
+    const vat = Math.round((subtotal + serviceCharge) * VAT_RATE);
+    const discountAmount = Math.round((subtotal + serviceCharge + vat) * DISCOUNT_RATE);
     return {
-      items: this.getItems(),
+      cartItems,
       cartTotalItems: this.getTotalItems(),
-      kitchenNote: this.getKitchenNote(),
+      kitchenNote: cartItems.note,
       subtotal,
-      serviceFee,
+      serviceCharge,
       vat,
       discountAmount,
-      grandTotal: subtotal + serviceFee + vat - discountAmount,
+      grandTotal: subtotal + serviceCharge + vat - discountAmount,
     };
   },
 };

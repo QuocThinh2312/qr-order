@@ -1,3 +1,4 @@
+import orderApi from '@/api/order.api';
 import { mountCustomerLayout } from '@/layouts/customer.layout';
 import { updateActiveBottomNav } from '@/components/customer/bottom-nav';
 import {
@@ -13,19 +14,28 @@ import {
 import { cartStore } from '@/store/cart.store';
 import { updateCartItem } from '@/components/customer/cart-item';
 import { ROUTES } from '@/constants/routes.constants';
-import type { CartSummary } from '@/types/cart.types';
 import { BILLING_CONFIG } from '@/constants/billing.constants';
+import { getTableInfo } from '@/utils/getRestaurantTableInfo';
+import { ApiClientError } from '@/api/client';
+import { showToast } from '@/components/customer/toast';
+import type { CartSummary } from '@/types/cart.types';
+import type { Order } from '@/types/order.types';
 
 export function mountCartPage(root: HTMLElement): () => void {
   const mainEl = mountCustomerLayout(root);
   updateActiveBottomNav(root, ROUTES.CART);
 
+  const {
+    name: tableName,
+    area: { name: areaName },
+  } = getTableInfo();
+
   const cartDetails = cartStore.getSummary();
-  const tableOrderInfo = createTableOrderInfo(20, 1);
+  const tableOrderInfo = createTableOrderInfo(tableName, areaName);
   const cartItemsSection = createCartItemsSection(cartDetails);
   const kitchenNote = createKitchenNote(cartDetails.kitchenNote);
   const paymentSummary = createPaymentSummary(cartDetails);
-  const submitOrder = createSubmitOrder(cartDetails, 20);
+  const submitOrder = createSubmitOrder(cartDetails, tableName);
   mainEl.append(tableOrderInfo, cartItemsSection, kitchenNote, paymentSummary, submitOrder);
 
   const unsubscribe = cartStore.subscribe(syncCartUI);
@@ -49,7 +59,8 @@ export function mountCartPage(root: HTMLElement): () => void {
       updatePaymentSummary(paymentSummaryEl, cartSummary);
     }
 
-    const itemsMap = new Map(cartSummary.items.map((item) => [item.menuItemId, item]));
+    const { items } = cartSummary.cartItems;
+    const itemsMap = new Map(items.map((item) => [item.menuItemId, item]));
     const cartItemEls = cartItemsSection.querySelectorAll<HTMLElement>('[data-cart-item-id]');
     cartItemEls.forEach((cartItemEl) => {
       const { cartItemId } = cartItemEl.dataset;
@@ -77,6 +88,34 @@ export function mountCartPage(root: HTMLElement): () => void {
   const noteEl = mainEl.querySelector<HTMLElement>('#kitchen-note');
   if (noteEl) {
     noteEl.addEventListener('input', handleKitchenNoteInput);
+  }
+
+  submitOrder.addEventListener('click', (e) => {
+    void handleSubmitOrderClick(e);
+  });
+
+  async function handleSubmitOrderClick(e: MouseEvent): Promise<void> {
+    const target = e.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    const submitOrderBtn = target.closest('[data-action="submit-order"]');
+    if (!submitOrderBtn) {
+      return;
+    }
+
+    try {
+      await orderApi.submit<Order>(cartDetails.cartItems);
+      cartStore.clear();
+
+      showToast('success', 'Bếp đã nhận đơn và đang chuẩn bị món.', 'Gửi đơn thành công');
+    } catch (error) {
+      console.error(error);
+      if (error instanceof ApiClientError) {
+        showToast('error', error.message, 'Không thể gửi đơn');
+      }
+    }
   }
 
   function handleKitchenNoteInput(e: Event): void {

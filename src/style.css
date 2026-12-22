@@ -22,6 +22,7 @@
   --text-sm: clamp(0.875rem, 0.7196rem + 0.8287vw, 1.25rem); /* 14px -> 20px */
   --text-lg: clamp(1.125rem, 0.9696rem + 0.8287vw, 1.5rem); /* 18px -> 24px */
   --text-xl: clamp(1.25rem, 1.0428rem + 1.105vw, 1.75rem); /* 20px -> 28px */
+  --text-2xl: clamp(1.625rem, 1.4178rem + 1.105vw, 2.125rem); /* 26px -> 34px */
 }
 
 @layer base {
@@ -45,3 +46,4 @@
     @apply max-w-none;
   }
 }
+

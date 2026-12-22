@@ -19,6 +19,7 @@ import { cartStore } from '@/store/cart.store';
 import { showCartToast, triggerAddToCartBtnFeedback } from '@/utils/cartAnimation';
 import { router } from '@/router/index';
 import { ROUTES } from '@/constants/routes.constants';
+import { getTableInfo } from '@/utils/getRestaurantTableInfo';
 import type { CartSummary } from '@/types/cart.types';
 import type { MenuApiData } from '@/types/dish.types';
 import type { MenuData, MenuFilterState } from './menu.types';
@@ -27,11 +28,13 @@ export function mountMenuPage(root: HTMLElement): () => void {
   const mainEl = mountCustomerLayout(root);
   updateActiveBottomNav(root, ROUTES.MENU);
 
+  const { name: tableName } = getTableInfo();
+
   const containerEl = document.createElement('div');
   containerEl.className = 'flex flex-col gap-4 sm:gap-6';
 
   const searchForm = createSearchForm();
-  const promotionBanner = createPromotionBanner(20);
+  const promotionBanner = createPromotionBanner(tableName);
   mainEl.append(searchForm, promotionBanner, containerEl);
 
   let menuListEl: HTMLElement | null = null;
@@ -50,7 +53,7 @@ export function mountMenuPage(root: HTMLElement): () => void {
     let floatingCartEl = mainEl.querySelector<HTMLElement>('aside[data-floating-cart]');
 
     if (!floatingCartEl && cartTotalItems > 0) {
-      floatingCartEl = createFloatingCart(cartTotalItems, 20, subtotal);
+      floatingCartEl = createFloatingCart(cartTotalItems, tableName, subtotal);
       mainEl.append(floatingCartEl);
       mainEl.classList.replace('pb-14', 'pb-30');
       animateFloatingCart(floatingCartEl);
@@ -67,12 +70,12 @@ export function mountMenuPage(root: HTMLElement): () => void {
     containerEl.innerHTML = getSkeletonHTML();
 
     try {
-      const data = await menuApi.getAll<MenuApiData>();
+      const menuInfo = await menuApi.getAll<MenuApiData>();
       if (!containerEl.isConnected) {
         return;
       }
 
-      menuData = normalizeDishes(data.items);
+      menuData = normalizeDishes(menuInfo.items);
       const { dishTags, categoryDishesMap, categoryNameById } = menuData;
 
       filterState.activeTag = dishTags.values().next().value ?? 'all';

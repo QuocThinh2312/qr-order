@@ -2,7 +2,7 @@ import { ROUTES } from '@/constants/routes.constants';
 
 export function getBottomNavHTML(): string {
   return `
-    <nav aria-label="Main navigation" class="bg-header-footer-bg fixed inset-x-0 bottom-0 z-40">
+    <nav aria-label="Main navigation" class="bg-header-footer-bg fixed inset-x-0 bottom-0 z-40 lg:hidden">
         <div class="@container container">
           <ul class="text-text-primary grid grid-cols-3 @xs:grid-cols-4">
           <li>

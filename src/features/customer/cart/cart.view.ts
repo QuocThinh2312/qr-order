@@ -4,7 +4,7 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { ROUTES } from '@/constants/routes.constants';
 import type { CartSummary, CartItem } from '@/types/cart.types';
 
-export function createTableOrderInfo(tableNumber: number, areaNumber: number): HTMLElement {
+export function createTableOrderInfo(tableName: string, areaName: string): HTMLElement {
   const headerEl = document.createElement('header');
   headerEl.setAttribute('aria-label', 'Table Order Information');
   headerEl.className = 'border-menu-surface bg-menu-surface/60 flex flex-col gap-1.5 rounded-xl border p-4 shadow-xs';
@@ -12,7 +12,7 @@ export function createTableOrderInfo(tableNumber: number, areaNumber: number): H
   headerEl.innerHTML = `
     <div class="flex items-center gap-2">
       <span aria-hidden="true" class="bg-positive size-2.5 shrink-0 rounded-full"></span>
-      <h1 class="text-primary text-lg font-bold sm:text-lg">Bàn ${tableNumber} • Khu vực ${areaNumber}</h1>
+      <h1 class="text-primary text-lg font-bold sm:text-lg">${tableName} • ${areaName}</h1>
     </div>
 
     <p class="text-text-primary flex items-center gap-1.5 text-xs">
@@ -94,7 +94,10 @@ export function createCartItemsSection(cartSummary: CartSummary): HTMLElement {
   sectionEl.setAttribute('aria-labelledby', 'selected-dishes-heading');
   sectionEl.className = `flex flex-col gap-4 sm:gap-6`;
 
-  const { items, cartTotalItems } = cartSummary;
+  const {
+    cartItems: { items },
+    cartTotalItems,
+  } = cartSummary;
   const cartItemsSectionHeading = createCartItemsSectionHeading(cartTotalItems);
   const cartItemList = createCartItemList(items);
   const addMoreDishesLink = createAddMoreDishesLink();
@@ -163,18 +166,18 @@ export function createKitchenNote(note: string): HTMLElement {
 export function updatePaymentSummary(paymentSummaryEl: HTMLElement, cartSummary: CartSummary): void {
   const countEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-count]');
   const subtotalEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-subtotal]');
-  const serviceFeeEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-service-fee]');
+  const serviceChargeEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-service-fee]');
   const discountEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-discount]');
   const taxEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-tax]');
   const totalEl = paymentSummaryEl.querySelector<HTMLElement>('[data-summary-total]');
-  if (!countEl || !subtotalEl || !serviceFeeEl || !discountEl || !taxEl || !totalEl) {
+  if (!countEl || !subtotalEl || !serviceChargeEl || !discountEl || !taxEl || !totalEl) {
     return;
   }
 
-  const { cartTotalItems, subtotal, serviceFee, vat, discountAmount, grandTotal } = cartSummary;
+  const { cartTotalItems, subtotal, serviceCharge, vat, discountAmount, grandTotal } = cartSummary;
   countEl.textContent = String(cartTotalItems);
   subtotalEl.textContent = `${formatCurrency(subtotal)}đ`;
-  serviceFeeEl.textContent = `${formatCurrency(serviceFee)}đ`;
+  serviceChargeEl.textContent = `${formatCurrency(serviceCharge)}đ`;
   discountEl.textContent = `${formatCurrency(discountAmount)}đ`;
   taxEl.textContent = `${formatCurrency(vat)}đ`;
   totalEl.textContent = `${formatCurrency(grandTotal)}đ`;
@@ -187,7 +190,7 @@ export function createPaymentSummary(cartSummary: CartSummary): HTMLElement {
   sectionEl.className = `border-menu-surface flex flex-col gap-3.5 rounded-xl border bg-white p-4 shadow-2xs sm:p-5`;
 
   const { SERVICE_FEE_PERCENT, VAT_PERCENT, DISCOUNT_PERCENT } = BILLING_CONFIG;
-  const { cartTotalItems, subtotal, serviceFee, vat, discountAmount, grandTotal } = cartSummary;
+  const { cartTotalItems, subtotal, serviceCharge, vat, discountAmount, grandTotal } = cartSummary;
 
   sectionEl.innerHTML = `
     <div class="flex items-center justify-between gap-2">
@@ -222,7 +225,7 @@ export function createPaymentSummary(cartSummary: CartSummary): HTMLElement {
           <span>Phí dịch vụ</span>
           <span class="bg-menu-surface text-text-primary text-2xs rounded px-1.5 py-0.5 font-bold">${SERVICE_FEE_PERCENT}%</span>
         </dt>
-        <dd data-summary-service-fee class="text-text-secondary font-semibold tabular-nums">${formatCurrency(serviceFee)}đ</dd>
+        <dd data-summary-service-fee class="text-text-secondary font-semibold tabular-nums">${formatCurrency(serviceCharge)}đ</dd>
       </div>
 
       <div class="flex items-center justify-between gap-2">
@@ -251,7 +254,7 @@ export function createPaymentSummary(cartSummary: CartSummary): HTMLElement {
           />
         </svg>
 
-        <span class="truncate">Quét QR tại bàn: -${DISCOUNT_PERCENT}% hóa đơn</span>
+        <span class="truncate">Ưu đãi quét QR (Giảm ${DISCOUNT_PERCENT}%)</span>
       </div>
 
       <span data-summary-discount class="shrink-0 font-bold tabular-nums">-${formatCurrency(discountAmount)}đ</span>
@@ -283,7 +286,7 @@ export function updateSubmitOrder(submitOrderBtn: HTMLButtonElement, grandTotal:
   submitTotalEl.textContent = `${formatCurrency(grandTotal)}đ`;
 }
 
-export function createSubmitOrder(cartSummary: CartSummary, tableNumber: number): HTMLElement {
+export function createSubmitOrder(cartSummary: CartSummary, tableName: string): HTMLElement {
   const footerEl = document.createElement('footer');
   footerEl.className = 'flex flex-col gap-3';
 
@@ -313,7 +316,7 @@ export function createSubmitOrder(cartSummary: CartSummary, tableNumber: number)
         <div class="flex flex-col gap-1">
           <span class="block text-lg leading-tight font-extrabold">Gửi đơn</span>
           <span class="block text-xs font-medium whitespace-nowrap text-white/85">
-            Bàn ${tableNumber} • <span data-cart-total-count >${cartTotalItems}</span> món
+            ${tableName} • <span data-cart-total-count >${cartTotalItems}</span> món
           </span>
         </div>
       </div>
