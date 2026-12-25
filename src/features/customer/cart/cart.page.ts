@@ -85,9 +85,9 @@ export function mountCartPage(root: HTMLElement): () => void {
   cartItemsSection.addEventListener('click', handleCartItemActionsClick);
   cartItemsSection.addEventListener('input', handleItemNoteInput);
 
-  const noteEl = mainEl.querySelector<HTMLElement>('#kitchen-note');
-  if (noteEl) {
-    noteEl.addEventListener('input', handleKitchenNoteInput);
+  const kitchenNoteEl = mainEl.querySelector<HTMLTextAreaElement>('#kitchen-note');
+  if (kitchenNoteEl) {
+    kitchenNoteEl.addEventListener('input', handleKitchenNoteInput);
   }
 
   submitOrder.addEventListener('click', (e) => {
@@ -110,6 +110,9 @@ export function mountCartPage(root: HTMLElement): () => void {
       cartStore.clear();
 
       showToast('success', 'Bếp đã nhận đơn và đang chuẩn bị món.', 'Gửi đơn thành công');
+      if (kitchenNoteEl) {
+        kitchenNoteEl.value = '';
+      }
     } catch (error) {
       console.error(error);
       if (error instanceof ApiClientError) {

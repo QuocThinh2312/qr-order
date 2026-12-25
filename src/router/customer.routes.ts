@@ -3,6 +3,8 @@ import { mountMenuPage } from '@/features/customer/menu/menu.page';
 import { mountCartPage } from '@/features/customer/cart/cart.page';
 import { mountHomePage } from '@/features/customer/home/home.page';
 import { ROUTES } from '@/constants/routes.constants';
+import { mountTrackingPage } from '@/features/customer/tracking/tracking.page';
+import { scrollToTop } from '@/utils/scrollToTop';
 
 let cleanupPage: (() => void) | null = null;
 
@@ -26,6 +28,9 @@ export function registerCustomerRoutes(router: Navigo, root: HTMLElement): void 
       leave(done) {
         handleLeave(done);
       },
+      after() {
+        scrollToTop();
+      },
     },
   );
 
@@ -37,6 +42,21 @@ export function registerCustomerRoutes(router: Navigo, root: HTMLElement): void 
     {
       leave(done) {
         handleLeave(done);
+      },
+      after() {
+        scrollToTop();
+      },
+    },
+  );
+
+  router.on(
+    ROUTES.TRACKING,
+    () => {
+      mountTrackingPage(root);
+    },
+    {
+      after() {
+        scrollToTop();
       },
     },
   );

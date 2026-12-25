@@ -16,7 +16,7 @@ export function mountCustomerLayout(root: HTMLElement): HTMLElement {
     root.innerHTML = `
       <div id="content" class="lg:hidden">
         ${getHeaderHTML(restaurantName, tableName, areaName)}
-        <main id="customer-content" class="@container container flex-1 flex flex-col gap-4 sm:gap-6 p-4 pb-14 lg:hidden"></main>
+        <main id="customer-content" class="@container container flex-1 flex flex-col gap-4 sm:gap-6 p-4 pb-14"></main>
         ${getBottomNavHTML()};
       </div>
     `;
